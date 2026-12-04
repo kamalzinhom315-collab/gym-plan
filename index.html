@@ -219,6 +219,13 @@ nav.bottom button.on{color:var(--gold)}
     <div class="seg"><button id="thDark" type="button">غامق</button><button id="thLight" type="button">فاتح</button></div>
     <button class="btn" id="wakeBtn" type="button" style="width:100%;margin-top:10px;flex:none">إبقاء الشاشة شغالة</button>
   </div>
+  <div class="panel"><h3>المزامنة السحابية</h3>
+    <input class="search" id="syncCode" dir="ltr" style="width:100%;text-align:center;letter-spacing:1px" placeholder="كود المزامنة" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="كود المزامنة">
+    <div class="row"><button class="btn" id="syncGen" type="button">إنشاء كود جديد</button><button class="btn gold" id="syncSave" type="button">ربط</button></div>
+    <div class="row"><button class="btn" id="syncNow" type="button">زامن الآن</button><button class="btn ghost" id="syncOff" type="button">فصل</button></div>
+    <div class="msg" id="syncMsg"></div>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">بتحفظ أوزانك وسجلك على السحابة. التسجيل أوفلاين زي ما هو، والمزامنة بتحصل لما النت يرجع. استخدم نفس الكود في أي موبايل تاني عشان تشوف نفس البيانات. الكود هو الحماية الوحيدة، فاحفظه في مكان آمن ومتشاركوش، ولو ضاع مش هتقدر ترجّع بياناتك من السحابة.</p>
+  </div>
   <div class="panel"><h3>النسخ الاحتياطي</h3>
     <div class="row" style="margin-top:0"><button class="btn gold" id="exportBtn" type="button">تصدير</button><button class="btn" id="copyBtn" type="button">نسخ كنص</button><button class="btn" id="importBtn" type="button">استيراد</button></div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -324,14 +331,14 @@ const NOTES = [
 
 /* ===================== التخزين ===================== */
 const K = { done:"gym_done_v1", logs:"gym_logs_v2", ov:"gym_override_v2", hist:"gym_hist_v2", theme:"gym_theme_v2", wake:"gym_wake_v2",
-            rest:"gym_rest_v3", day:"gym_day_v3", bk:"gym_lastbackup_v3", bkx:"gym_bkdismiss_v3" };
+            rest:"gym_rest_v3", histu:"gym_histu_v3", code:"gym_synccode_v3", last:"gym_lastsync_v3", day:"gym_day_v3", bk:"gym_lastbackup_v3", bkx:"gym_bkdismiss_v3" };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
 const dstr = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
 const todayStr = () => dstr(new Date());
 const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch(e){ return def; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} if (!applying && (k === K.logs || k === K.ov || k === K.hist)) queueSync(); };
 const exId = (day, ex) => day.id + "|" + ex.name;
 const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
 const fmtN = n => (Math.round(n * 100) / 100).toString();
@@ -341,12 +348,13 @@ if (!state || state.date !== todayStr() || !state.done) state = { date: todayStr
 let logs = load(K.logs, {});    // { id: [ {date, sets:[{w,r,d}]} ] }
 let ov   = load(K.ov, {});      // تعديل السيتات { id:{wu,sets} }
 let hist = load(K.hist, {});    // { تاريخ: عدد التمارين المنجزة }
+let histu = load(K.histu, {});  // وقت آخر تعديل لكل تاريخ (للمزامنة)
 let restSec = load(K.rest, 120);
 let current = Math.min(Math.max(load(K.day, 0), 0), DAYS.length - 1);
 let query = "";
 const openCards = new Set(), openEdits = new Set();
 const saveDone = () => store(K.done, state);
-const saveLogs = () => store(K.logs, logs);
+const saveLogs = () => { const t = Date.now(), td = todayStr(); for (const id in logs) (logs[id] || []).forEach(e => { if (e.date === td) e.u = t; }); store(K.logs, logs); };
 
 /* ===================== منطق التسجيل ===================== */
 function eff(day, ex){
@@ -388,6 +396,7 @@ function setsDoneCount(id){ const te = todayEntry(id, false); return te ? te.set
 function updateHist(){
   const n = Object.keys(state.done).length;
   if (n > 0) hist[state.date] = n; else delete hist[state.date];
+  histu[state.date] = Date.now(); store(K.histu, histu);
   store(K.hist, hist);
 }
 function volumeOn(date){
@@ -699,6 +708,111 @@ function drawEx(){
 }
 $("#wkSel").addEventListener("change", drawEx);
 
+
+/* ===================== المزامنة السحابية (Supabase) ===================== */
+const SB = { url:"https://fygkxynsuiqybvxxdslf.supabase.co", key:"sb_publishable__Ba2mVZKhDs6ImbooSCD7A_2_qMhBey" };
+var applying = false, syncTimer = null, syncBusy = false, syncAgain = false, lastTry = 0;
+const eU = e => e.u != null ? e.u : (Date.parse(e.date + "T12:00:00") || 0);
+function mergeLogs(a, b){
+  const out = {};
+  new Set([...Object.keys(a || {}), ...Object.keys(b || {})]).forEach(id => {
+    const m = new Map();
+    [...((a || {})[id] || []), ...((b || {})[id] || [])].forEach(e => {
+      const c = m.get(e.date);
+      if (!c || eU(e) > eU(c)) m.set(e.date, e);
+    });
+    out[id] = [...m.values()].sort((x, y) => x.date.localeCompare(y.date));
+  });
+  return out;
+}
+function mergeHist(h1, u1, h2, u2){
+  const h = {}, u = {};
+  new Set([...Object.keys(h1 || {}), ...Object.keys(h2 || {}), ...Object.keys(u1 || {}), ...Object.keys(u2 || {})]).forEach(k => {
+    const t1 = (u1 || {})[k] || 0, t2 = (u2 || {})[k] || 0;
+    const fromRemote = t2 > t1;
+    const v = fromRemote ? (h2 || {})[k] : (h1 || {})[k];
+    if (v != null) h[k] = v;
+    u[k] = Math.max(t1, t2);
+  });
+  return { h, u };
+}
+function syncCode(){ return (load(K.code, "") || "").trim(); }
+function syncSay(t){ const el = $("#syncMsg"); if (el) el.textContent = t; }
+async function rpc(fn, body){
+  const r = await fetch(SB.url + "/rest/v1/rpc/" + fn, { method:"POST", headers:{ "apikey":SB.key, "Content-Type":"application/json" }, body:JSON.stringify(body) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function queueSync(){
+  if (!syncCode()) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(false), 4000);
+}
+async function syncNow(manual){
+  const code = syncCode();
+  if (!code){ if (manual) syncSay("اكتب كود المزامنة أو أنشئ كود جديد الأول."); return; }
+  if (!navigator.onLine){ if (manual) syncSay("مفيش نت دلوقتي. هتتزامن أوتوماتيك لما النت يرجع."); return; }
+  if (syncBusy){ syncAgain = true; return; }
+  syncBusy = true; lastTry = Date.now();
+  try {
+    if (manual) syncSay("جاري المزامنة…");
+    const res = await rpc("gym_pull", { p_code:code });
+    let changed = false;
+    if (res.found && res.data){
+      const rd = res.data;
+      const mLogs = mergeLogs(logs, rd.logs), mOv = Object.assign({}, rd.ov || {}, ov), mh = mergeHist(hist, histu, rd.hist, rd.histu);
+      changed = JSON.stringify(mLogs) !== JSON.stringify(logs) || JSON.stringify(mOv) !== JSON.stringify(ov) || JSON.stringify(mh.h) !== JSON.stringify(hist);
+      if (changed){
+        applying = true;
+        logs = mLogs; ov = mOv; hist = mh.h; histu = mh.u;
+        store(K.logs, logs); store(K.ov, ov); store(K.hist, hist); store(K.histu, histu);
+        applying = false;
+      }
+    }
+    const payload = { v:1, logs, ov, hist, histu, t:Date.now() };
+    const needPush = !res.found || changed || JSON.stringify(mergeLogs(logs, (res.data || {}).logs)) !== JSON.stringify((res.data || {}).logs || {}) ||
+                     JSON.stringify(hist) !== JSON.stringify((res.data || {}).hist || {}) || JSON.stringify(ov) !== JSON.stringify((res.data || {}).ov || {});
+    if (needPush) await rpc("gym_push", { p_code:code, p_data:payload });
+    store(K.last, Date.now());
+    if (changed){
+      const a = document.activeElement;
+      if (!(a && a.tagName === "INPUT" && a.closest(".srow"))){ render(); renderProgress(); }
+    }
+    syncSay("آخر مزامنة: " + new Date().toLocaleTimeString("ar-EG", { hour:"2-digit", minute:"2-digit" }) + (changed ? " (وصلت بيانات جديدة)" : " ✓"));
+  } catch(err){
+    applying = false;
+    syncSay(manual ? "فشلت المزامنة (" + err.message + "). بياناتك محفوظة على الموبايل وهنحاول تاني." : "");
+  } finally {
+    syncBusy = false;
+    if (syncAgain){ syncAgain = false; queueSync(); }
+  }
+}
+function genCode(){
+  const abc = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint8Array(20);
+  crypto.getRandomValues(a);
+  const s = Array.from(a, x => abc[x % abc.length]).join("");
+  return s.match(/.{4}/g).join("-");
+}
+function showSyncState(){
+  const c = syncCode();
+  $("#syncCode").value = c;
+  const last = load(K.last, 0);
+  syncSay(c ? (last ? "مربوط ✓ آخر مزامنة: " + new Date(last).toLocaleString("ar-EG", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "مربوط. اضغط زامن الآن.") : "غير مربوط.");
+}
+$("#syncGen").addEventListener("click", () => {
+  if (syncCode() && !confirm("ده هيستبدل الكود الحالي. متأكد؟")) return;
+  $("#syncCode").value = genCode();
+  syncSay("اتولّد كود جديد. انسخه واحفظه في مكان آمن، وبعدين اضغط ربط.");
+});
+$("#syncSave").addEventListener("click", () => {
+  const c = $("#syncCode").value.trim().toLowerCase();
+  if (c.length < 16){ syncSay("الكود لازم يكون 16 حرف على الأقل. اضغط إنشاء كود جديد."); return; }
+  store(K.code, c); syncNow(true);
+});
+$("#syncNow").addEventListener("click", () => syncNow(true));
+$("#syncOff").addEventListener("click", () => { try { localStorage.removeItem(K.code); } catch(e){} showSyncState(); syncSay("اتفصل. بياناتك لسه على الموبايل وعلى السحابة."); });
+window.addEventListener("online", () => syncNow(false));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastTry > 30000) syncNow(false); });
+
 /* ===================== إعدادات ونسخ احتياطي ===================== */
 function renderRest(){
   $("#restSeg").innerHTML = [[90, "1:30"], [120, "2:00"], [180, "3:00"]].map(([s, l]) =>
@@ -727,7 +841,8 @@ $("#importFile").addEventListener("change", e => {
     try {
       const d = JSON.parse(r.result);
       if (d.app !== "gym-plan") throw new Error("الملف مش نسخة احتياطية من الموقع ده");
-      logs = d.logs || {}; ov = d.ov || {}; hist = d.hist || {};
+      logs = d.logs || {}; ov = d.ov || {}; hist = d.hist || {}; histu = {}; const tn = Date.now();
+      for (const id in logs) (logs[id] || []).forEach(e => { e.u = tn; }); for (const k in hist) histu[k] = tn; store(K.histu, histu);
       if (d.done && d.done.date === todayStr()) state = d.done;
       saveLogs(); store(K.ov, ov); store(K.hist, hist); saveDone();
       render(); renderProgress(); say("تم الاستيراد ✓ (استبدل البيانات الحالية)");
@@ -772,7 +887,7 @@ document.addEventListener("visibilitychange", () => { if (wakeOn && document.vis
 
 /* ===================== تشغيل ===================== */
 $("#notes").innerHTML = NOTES.map(n => esc(n)).join("<br><br>");
-renderRest(); render(); renderProgress();
+renderRest(); render(); renderProgress(); showSyncState(); syncNow(false);
 setWake(wakeOn);
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
