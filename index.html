@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12151a">
+<title>برنامج الجيم</title>
+<style>
+:root{
+  --bg:#12151a; --card:#1b2028; --card2:#232a34; --line:#2c3541;
+  --text:#eceff4; --muted:#98a3b3; --accent:#e8b923; --ok:#4cc38a; --warn:#f0a35e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;
+  font-size:17px;line-height:1.6;padding:0 14px 60px;max-width:640px;margin:0 auto;
+}
+header{padding:20px 2px 8px}
+h1{margin:0;font-size:24px}
+.sub{color:var(--muted);font-size:14px}
+.search{
+  width:100%;margin:12px 0 4px;padding:14px 16px;font:inherit;font-size:17px;
+  color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;outline:none;
+}
+.search:focus{border-color:var(--accent)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;min-width:78px;min-height:52px;padding:8px 16px;font:inherit;font-size:16px;font-weight:700;
+  color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;
+}
+.tab small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.tab.active{background:var(--accent);color:#1a1500;border-color:var(--accent)}
+.tab.active small{color:#3d3200}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+.progress{flex:1;height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.count{font-size:14px;color:var(--muted);white-space:nowrap}
+.card{
+  display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:14px;margin:10px 0;
+}
+.card.done{opacity:.55}
+.card.done .name{text-decoration:line-through}
+.check{
+  flex:0 0 52px;min-height:52px;align-self:flex-start;border-radius:14px;border:2px solid var(--line);
+  background:var(--card2);color:transparent;font-size:28px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.card.done .check{background:var(--ok);border-color:var(--ok);color:#0b2a1b}
+.body{flex:1;min-width:0}
+.name{font-size:18px;font-weight:700;direction:ltr;text-align:right;unicode-bidi:plaintext}
+.daytag{font-size:12px;color:var(--accent);margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
+.chip.warn{border-color:var(--warn);color:var(--warn)}
+.note{font-size:13px;color:var(--warn);margin:4px 0 6px}
+.vid{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;width:100%;
+  background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:12px;
+  font:inherit;font-weight:700;text-decoration:none;cursor:pointer;
+}
+.vid.off{color:var(--muted);border-color:var(--line);cursor:default}
+.btn{
+  min-height:50px;width:100%;margin-top:14px;font:inherit;font-weight:700;color:var(--text);
+  background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;
+}
+.rest{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--muted);text-align:center;margin:10px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:4px 14px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details p{margin:6px 0 12px;color:var(--muted);font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>برنامج الجيم</h1>
+  <div class="sub" id="today"></div>
+</header>
+
+<input class="search" id="q" type="search" placeholder="ابحث عن تمرين بالاسم…" autocomplete="off" enterkeyhint="search">
+<nav class="tabs" id="tabs" aria-label="أيام التمرين"></nav>
+<div class="bar">
+  <div class="progress"><i id="pbar"></i></div>
+  <div class="count" id="pcount"></div>
+</div>
+<main id="list"></main>
+<button class="btn" id="reset" type="button">تصفير علامات اليوم</button>
+
+<details>
+  <summary>ملاحظات من الـPDF</summary>
+  <p id="notes"></p>
+</details>
+
+<script>
+/* =====================================================================
+   بيانات التمارين — عدّل هنا فقط. كل يوم له مصفوفة exercises.
+   لكل تمرين:
+     name  : اسم التمرين (زي ما هو في الـPDF)
+     wu    : عدد سيتات الإحماء (W.U)   — null لو مش واضح
+     sets  : عدد السيتات الأساسية      — null لو مش واضح
+     reps  : التكرارات
+     video : لينك الفيديو (أو null لو مفيش)
+     seen  : (اختياري) لو الرقم مش واضح: الرقم الوحيد اللي ظهر في الـPDF
+     note  : (اختياري) ملاحظة تظهر تحت الاسم
+   ===================================================================== */
+const DAYS = [
+  { id:"d1", label:"اليوم 1", exercises:[
+    { name:"Cable Y raises",        wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=9zhh-aGUrcs" },
+    { name:"Wide grip latpulldown", wu:1, sets:3, reps:"6-10",  video:"https://www.youtube.com/watch?v=eTy8dMwWptc" },
+    { name:"T bar machine",         wu:null, sets:null, seen:1, reps:"6-10", video:"https://www.youtube.com/watch?v=JohmkrpUJK4" },
+    { name:"Cable lat pullover",    wu:1, sets:3, reps:"6-10",  video:"https://www.youtube.com/watch?v=ErXQXPzijLk" },
+    { name:"Db lateral raises",     wu:1, sets:2, reps:"8-10",  video:"https://www.youtube.com/watch?v=U6-py46Cdnc" },
+    { name:"Cable reverse curl",    wu:1, sets:1, reps:"8-12",  video:"https://www.youtube.com/watch?v=_cfnX1qsEWw" },
+    { name:"Abdominal crunches",    wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=a9czVmDjB0E" },
+    { name:"Kelso shrugs",          wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=iqXvQKmU-Uk" }
+  ]},
+  { id:"d2", label:"اليوم 2", exercises:[
+    { name:"DB low incline chest press", wu:2, sets:3, reps:"6-10", video:"https://www.youtube.com/watch?v=ZT78Lf66NXw" },
+    { name:"Chest fly machine",     wu:null, sets:null, seen:2, reps:"8-12", video:"https://www.youtube.com/watch?v=GWq3xgNzRpk" },
+    { name:"DB no cheat curl",      wu:1, sets:2, reps:"8-12",  video:null, note:"مفيش لينك فيديو للتمرين ده في الـPDF" },
+    { name:"Rope triceps pushdown", wu:1, sets:3, reps:"8-12",  video:"https://www.youtube.com/watch?v=jIKXu_m_WxM" },
+    { name:"Biceps bayesian curl",  wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=KbSCjlMnuwQ" },
+    { name:"Rope overhead extension", wu:1, sets:2, reps:"8-10", video:"https://www.youtube.com/watch?v=OKoLcDpJGrM" },
+    { name:"Cable hammer curl",     wu:null, sets:null, seen:1, reps:"8-10", video:"https://www.youtube.com/watch?v=1leUFof4BSM" }
+  ]},
+  { id:"d3", label:"اليوم 3", exercises:[
+    { name:"Seated leg curl",       wu:2, sets:2, reps:"10-12", video:"https://www.youtube.com/watch?v=sEPovssMLqM" },
+    { name:"Leg press machine",     wu:2, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=1QlJC8ezMvE" },
+    { name:"Smith hip thrust",      wu:1, sets:1, reps:"8-12",  video:"https://www.youtube.com/watch?v=-C3rQT56iSs" },
+    { name:"Adductors machine",     wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=EZzpfk62hDA" },
+    { name:"Smith standing calf raises", wu:1, sets:3, reps:"8-12", video:"https://www.youtube.com/watch?v=p_T9O2gHwPA" },
+    { name:"Cable lateral raises W.H", wu:1, sets:2, reps:"6-10", video:"https://www.youtube.com/watch?v=YPiH3mkk14E" },
+    { name:"Cable torso rotation",  wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=-FWq-UK9FQ8" },
+    { name:"Abdominal crunches",    wu:null, sets:null, seen:3, reps:"8-12", video:"https://www.youtube.com/watch?v=a9czVmDjB0E" }
+  ]},
+  { id:"d4", label:"اليوم 4", exercises:[
+    { name:"T bar machine",         wu:1, sets:2, reps:"6-10",  video:"https://www.youtube.com/watch?v=JohmkrpUJK4" },
+    { name:"DB flat press",         wu:1, sets:2, reps:"6-10",  video:"https://www.youtube.com/watch?v=XSl_-gRMfbU" },
+    { name:"Wide grip latpulldown", wu:1, sets:1, reps:"8-12",  video:"https://www.youtube.com/watch?v=eTy8dMwWptc" },
+    { name:"Smith incline shoulder press", wu:null, sets:null, seen:1, reps:"6-10", video:"https://www.youtube.com/watch?v=bhkhKJezbWM" },
+    { name:"Close grip seated row", wu:null, sets:null, seen:2, reps:"8-12", video:"https://www.youtube.com/watch?v=2TmJNXAKv6M" },
+    { name:"Lateral raises machine", wu:1, sets:3, reps:"10-12", video:"https://www.youtube.com/watch?v=VbW41i0wZek" },
+    { name:"DB preacher curl",      wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=G2RWJv6NXzk" },
+    { name:"Rope triceps pushdown", wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=jIKXu_m_WxM", note:"لينك الفيديو هو نفس فيديو يوم 2 (نفس التمرين) — الـPDF مفيهوش لينك مخصوص له في يوم 4" }
+  ]},
+  { id:"d5", label:"اليوم 5", exercises:[
+    { name:"Hack squat machine",    wu:1, sets:2, reps:"6-10",  video:"https://www.youtube.com/watch?v=Rv9546lEiW8" },
+    { name:"Leg extension machine", wu:null, sets:null, seen:3, reps:"8-12", video:"https://www.youtube.com/watch?v=Es1dBdx448g" },
+    { name:"Lying leg curl",        wu:null, sets:null, seen:2, reps:"6-10", video:"https://www.youtube.com/watch?v=T275UXpIXug" },
+    { name:"Adductors machine",     wu:1, sets:2, reps:"8-12",  video:"https://www.youtube.com/watch?v=EZzpfk62hDA" },
+    { name:"Db wrist flexion",      wu:1, sets:2, reps:"10-12", video:"https://www.youtube.com/watch?v=V0qUjgoQNmk" },
+    { name:"Smith standing calf raises", wu:1, sets:3, reps:"8-12", video:"https://www.youtube.com/watch?v=p_T9O2gHwPA" },
+    { name:"RDLS",                  wu:2, sets:3, reps:"8-12",  video:"https://www.youtube.com/watch?v=zoYMNYMk1rM" }
+  ]}
+];
+
+const NOTES = [
+  "ترتيب الأسبوع في الـPDF: يوم 1، يوم 2، يوم 3، راحة، يوم 4، يوم 5، راحة.",
+  "الـPDF مش بيكتب اسم تقسيمة كل يوم (صدر/ضهر/رجل…) في النص، فمتحطش هنا.",
+  "كارديو بعد التمرين (نص الـPDF زي ما هو): Post-workout Treadmill 20 speed 4 incline 10",
+  "W.U = سيتات إحماء خفيفة مش محسوبة في الحجم. الأساسية = Working sets. (ترتيب العمودين اتفترض: الأول إحماء والتاني أساسي — راجعه على الـPDF.)",
+  "RIR والراحة بين السيتات موجودين في الـPDF بس مش متربطين هنا لإن ترتيبهم في النص المستخرج مش مضمون."
+];
+/* ============================ نهاية البيانات ============================ */
+
+const KEY = "gym_done_v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const exId = (day, ex) => day.id + "|" + ex.name;
+
+let state = { date: todayStr(), done: {} };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (s && s.date === todayStr() && s.done) state = s;
+} catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+let current = 0;
+let query = "";
+
+function chips(ex){
+  let h = "";
+  if (ex.sets == null) {
+    h += '<span class="chip warn">السيتات: غير واضح' + (ex.seen != null ? ' (الظاهر: ' + esc(ex.seen) + ')' : '') + '</span>';
+  } else {
+    if (ex.wu != null) h += '<span class="chip">إحماء ' + esc(ex.wu) + '</span>';
+    h += '<span class="chip">أساسي ' + esc(ex.sets) + '</span>';
+  }
+  h += '<span class="chip">' + esc(ex.reps) + ' تكرار</span>';
+  return h;
+}
+
+function card(day, ex, showDay){
+  const id = exId(day, ex), done = !!state.done[id];
+  const vid = ex.video
+    ? '<a class="vid" href="' + esc(ex.video) + '" target="_blank" rel="noopener noreferrer">▶ شاهد الفيديو</a>'
+    : '<span class="vid off">لا يوجد فيديو</span>';
+  return '<div class="card' + (done ? ' done' : '') + '">' +
+    '<button class="check" type="button" data-id="' + esc(id) + '" aria-label="تم">✓</button>' +
+    '<div class="body">' +
+      (showDay ? '<div class="daytag">' + esc(day.label) + '</div>' : '') +
+      '<div class="name">' + esc(ex.name) + '</div>' +
+      '<div class="chips">' + chips(ex) + '</div>' +
+      (ex.note ? '<div class="note">' + esc(ex.note) + '</div>' : '') +
+      vid +
+    '</div></div>';
+}
+
+function render(){
+  const q = query.trim().toLowerCase();
+  let html = "", total = 0, doneN = 0;
+  if (q) {
+    let n = 0;
+    DAYS.forEach(d => d.exercises.forEach(ex => {
+      if (ex.name.toLowerCase().includes(q)) { html += card(d, ex, true); n++; }
+    }));
+    if (!n) html = '<div class="empty">مفيش تمرين بالاسم ده</div>';
+    DAYS.forEach(d => d.exercises.forEach(ex => { total++; if (state.done[exId(d, ex)]) doneN++; }));
+  } else {
+    const d = DAYS[current];
+    d.exercises.forEach(ex => { html += card(d, ex, false); total++; if (state.done[exId(d, ex)]) doneN++; });
+  }
+  $("#list").innerHTML = html;
+  const dayTotal = q ? total : total;
+  $("#pbar").style.width = (dayTotal ? doneN / dayTotal * 100 : 0) + "%";
+  $("#pcount").textContent = doneN + " / " + dayTotal + (q ? " (كل الأيام)" : "");
+  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === current && !q));
+}
+
+function buildTabs(){
+  $("#tabs").innerHTML = DAYS.map((d, i) =>
+    '<button class="tab" type="button" data-i="' + i + '">' + esc(d.label) + '<small>' + d.exercises.length + ' تمارين</small></button>'
+  ).join("");
+}
+
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  current = +b.dataset.i; query = ""; $("#q").value = ""; render();
+});
+$("#list").addEventListener("click", e => {
+  const b = e.target.closest(".check"); if (!b) return;
+  const id = b.dataset.id;
+  if (state.done[id]) delete state.done[id]; else state.done[id] = true;
+  save(); render();
+});
+$("#q").addEventListener("input", e => { query = e.target.value; render(); });
+$("#reset").addEventListener("click", () => { state = { date: todayStr(), done: {} }; save(); render(); });
+
+$("#today").textContent = new Date().toLocaleDateString("ar-EG", { weekday:"long", day:"numeric", month:"long" });
+$("#notes").innerHTML = NOTES.map(n => esc(n)).join("<br><br>");
+buildTabs(); render();
+</script>
+</body>
+</html>
