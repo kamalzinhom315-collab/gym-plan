@@ -157,6 +157,17 @@ nav.bottom div{display:flex;max-width:600px;margin:0 auto}
 nav.bottom button{flex:1;height:var(--nav);border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12px;font-weight:600}
 nav.bottom button svg{width:24px;height:24px}
 nav.bottom button.on{color:var(--gold)}
+.wkSum{font-size:15px;font-weight:700;margin-bottom:6px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border:0}
+.wrow .n{flex:1;min-width:0;direction:ltr;unicode-bidi:plaintext;text-align:right;font-weight:600;font-size:15px}
+.wrow .d{font-size:12px;color:var(--muted);direction:ltr;text-align:right;display:block;font-weight:400}
+.wrow .ar{direction:ltr;flex:0 0 74px;text-align:center;font-weight:800;font-size:15px;border-radius:10px;padding:3px 0;background:var(--raised);font-variant-numeric:tabular-nums}
+.ar.up{color:var(--goldInk);background:var(--gold)}
+.ar.down{color:var(--warn);border:1px solid var(--warn);background:transparent}
+.ar.same,.ar.new{color:var(--muted)}
+.bar em{font-style:normal;font-size:10px;color:var(--text);font-variant-numeric:tabular-nums}
+#wkSel{appearance:none;-webkit-appearance:none}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -187,6 +198,12 @@ nav.bottom button.on{color:var(--gold)}
 <section id="v-prog" class="view">
   <h2 style="margin:8px 2px 4px">التقدم</h2>
   <div class="panel"><div class="stats" id="pStats"></div></div>
+  <div class="panel"><h3>الأسبوع ده مقابل اللي فات</h3>
+    <div class="wkSum" id="wkSum"></div><div id="wkList"></div>
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">المقارنة بأفضل سيت لكل تمرين، بمقياس القوة التقديرية = الوزن × (1 + التكرارات ÷ 30). الأسبوع بيبدأ يوم السبت. فرق أقل من 1% بيتحسب ثبات.</p></div>
+  <div class="panel"><h3>تطور تمرين على آخر 8 أسابيع</h3>
+    <select id="wkSel" class="search" style="width:100%;margin:2px 0 8px" aria-label="اختر التمرين"></select>
+    <div class="bars" id="wkBars"></div><div class="muted" id="wkNote" style="font-size:13px;margin-top:6px"></div></div>
   <div class="panel"><h3>حجم التمرين آخر 14 يوم (كجم)</h3><div class="bars" id="pBars"></div></div>
   <div class="panel"><h3>آخر أوزانك</h3><div id="pRecs"></div></div>
 </section>
@@ -615,7 +632,72 @@ function renderProgress(){
   $("#pRecs").innerHTML = recs.length
     ? recs.slice(0, 15).map(r => '<div class="rec"><span class="n">' + esc(r.name) + '</span><span class="v">أفضل: ' + fmtN(r.best.w) + '×' + fmtN(r.best.r) + ' · ' + r.n + ' مرة</span></div>').join("")
     : '<div class="empty">ابدأ سجّل سيتاتك بزرار ✓ وهتظهر أوزانك هنا.</div>';
+  renderWeeks();
 }
+
+
+/* ===================== مقارنة الأسابيع ===================== */
+function wkStart(ds){ const d = new Date(ds + "T00:00:00"); d.setDate(d.getDate() - ((d.getDay() + 1) % 7)); return dstr(d); }   // السبت أول الأسبوع
+function wkAdd(ws, n){ const d = new Date(ws + "T00:00:00"); d.setDate(d.getDate() + n); return dstr(d); }
+function weeklyData(){
+  const out = {};
+  for (const id in logs){
+    const name = id.split("|")[1];
+    (logs[id] || []).forEach(e => {
+      const wk = wkStart(e.date);
+      e.sets.forEach(s => {
+        const w = num(s.w), r = num(s.r);
+        if (!s.d || w <= 0 || r <= 0) return;
+        const e1 = w * (1 + r / 30), o = out[name] || (out[name] = {}), c = o[wk];
+        if (!c || e1 > c.e1) o[wk] = { e1, w, r };
+      });
+    });
+  }
+  return out;
+}
+function renderWeeks(){
+  const data = weeklyData(), names = Object.keys(data).sort();
+  const cur = wkStart(todayStr()), prev = wkAdd(cur, -7);
+  const rows = []; let up = 0, same = 0, down = 0, fresh = 0;
+  names.forEach(n => {
+    const c = data[n][cur], p = data[n][prev];
+    if (!c) return;
+    if (!p){ fresh++; rows.push({ n, k:"new", t:"جديد", c, p, o:3 }); return; }
+    const pct = (c.e1 - p.e1) / p.e1 * 100;
+    if (pct > 1){ up++; rows.push({ n, k:"up", t:"↑ " + fmtN(Math.round(pct * 10) / 10) + "%", c, p, o:0 }); }
+    else if (pct < -1){ down++; rows.push({ n, k:"down", t:"↓ " + fmtN(Math.round(-pct * 10) / 10) + "%", c, p, o:2 }); }
+    else { same++; rows.push({ n, k:"same", t:"= ثابت", c, p, o:1 }); }
+  });
+  rows.sort((a, b) => a.o - b.o);
+  const hasPrev = names.some(n => data[n][prev]);
+  $("#wkSum").textContent = !rows.length
+    ? "لسه مفيش سيتات متسجلة الأسبوع ده."
+    : !hasPrev ? "مفيش أسبوع سابق للمقارنة لسه. كمّل تسجيل أسبوع كمان."
+    : "قدّمت في " + up + " تمارين، وثبتّ في " + same + "، ونزلت في " + down + (fresh ? "، و" + fresh + " جديد" : "") + ".";
+  $("#wkList").innerHTML = rows.map(r =>
+    '<div class="wrow"><span class="n">' + esc(r.n) + '<span class="d">' + (r.p ? fmtN(r.p.w) + '×' + fmtN(r.p.r) + '  →  ' : '') + fmtN(r.c.w) + '×' + fmtN(r.c.r) + '</span></span><span class="ar ' + r.k + '">' + r.t + '</span></div>').join("");
+  // اختيار التمرين للرسم
+  const sel = $("#wkSel"), saved = load("gym_cmp_v3", ""), keep = sel.value || saved;
+  sel.innerHTML = names.length ? names.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("") : '<option>لسه مفيش بيانات</option>';
+  if (names.includes(keep)) sel.value = keep;
+  drawEx();
+}
+function drawEx(){
+  const n = $("#wkSel").value, data = weeklyData()[n];
+  if (!data){ $("#wkBars").innerHTML = ""; $("#wkNote").textContent = ""; return; }
+  store("gym_cmp_v3", n);
+  const cur = wkStart(todayStr()), wks = [];
+  for (let i = 7; i >= 0; i--) wks.push(wkAdd(cur, -7 * i));
+  const vals = wks.map(w => data[w] ? data[w].e1 : 0), max = Math.max(...vals, 1);
+  $("#wkBars").innerHTML = wks.map((w, i) =>
+    '<div class="bar"><em>' + (vals[i] ? Math.round(vals[i] * 10) / 10 : "") + '</em><i class="' + (vals[i] ? "" : "zero") + '" style="height:' + (vals[i] ? Math.max(6, vals[i] / max * 72) : 3) + 'px"></i><small>' + +w.slice(8) + '/' + +w.slice(5, 7) + '</small></div>').join("");
+  const got = wks.filter(w => data[w]);
+  if (got.length >= 2){
+    const f = data[got[0]].e1, l = data[got[got.length - 1]].e1, pct = (l - f) / f * 100;
+    $("#wkNote").textContent = "من أول أسبوع مسجّل لآخر أسبوع: " + (pct >= 0 ? "+" : "") + fmtN(Math.round(pct * 10) / 10) + "% (قوة تقديرية، كجم).";
+  } else $("#wkNote").textContent = "محتاج أسبوعين مسجّلين على الأقل عشان يظهر الاتجاه.";
+}
+$("#wkSel").addEventListener("change", drawEx);
 
 /* ===================== إعدادات ونسخ احتياطي ===================== */
 function renderRest(){

@@ -1,5 +1,5 @@
 /* Service worker: يخلي الموقع يشتغل بدون نت. غيّر رقم النسخة لما تحدّث index.html */
-const VERSION = "gym-v3b";
+const VERSION = "gym-v4";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
