@@ -3,160 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12151a" id="themeMeta">
+<meta name="theme-color" content="#0e1013" id="themeMeta">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الجيم">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <title>برنامج الجيم</title>
 <style>
 :root{
-  --bg:#12151a; --card:#1b2028; --card2:#232a34; --line:#2c3541;
-  --text:#eceff4; --muted:#98a3b3; --accent:#e8b923; --accentText:#1a1500; --ok:#4cc38a; --okText:#0b2a1b; --warn:#f0a35e;
+  --bg:#0e1013; --surface:#171a20; --raised:#1f242c; --line:#2a313b;
+  --text:#eef0f3; --muted:#8b95a3; --gold:#e8b923; --goldInk:#1a1400; --goldSoft:rgba(232,185,35,.14);
+  --warn:#f0a35e; --nav:64px;
 }
 :root[data-theme="light"]{
-  --bg:#f3f5f8; --card:#ffffff; --card2:#eaeef3; --line:#d5dbe3;
-  --text:#1b222c; --muted:#5d6a7b; --accent:#b98a00; --accentText:#ffffff; --ok:#1f9d63; --okText:#ffffff; --warn:#c2631a;
+  --bg:#f4f5f7; --surface:#ffffff; --raised:#eceff3; --line:#d8dde4;
+  --text:#171b22; --muted:#5f6b7b; --gold:#a97c00; --goldInk:#ffffff; --goldSoft:rgba(169,124,0,.12); --warn:#b85a14;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html{background:var(--bg)}
 body{
-  background:var(--bg);color:var(--text);
-  font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;
-  font-size:17px;line-height:1.6;padding:0 14px 120px;max-width:640px;margin:0 auto;
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Cairo","Geeza Pro","Segoe UI",Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.55;
+  max-width:600px;margin-inline:auto;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(var(--nav) + env(safe-area-inset-bottom) + 96px);
+  -webkit-text-size-adjust:100%;
 }
-header{padding:20px 2px 8px}
-h1{margin:0;font-size:24px}
-.sub{color:var(--muted);font-size:14px}
-.search{
-  width:100%;margin:12px 0 4px;padding:14px 16px;font:inherit;font-size:17px;
-  color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;outline:none;
-}
-.search:focus{border-color:var(--accent)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{
-  flex:0 0 auto;min-width:78px;min-height:52px;padding:8px 16px;font:inherit;font-size:16px;font-weight:700;
-  color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;
-}
-.tab small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.tab.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
-.tab.active small{color:var(--accentText);opacity:.8}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
-.progress{flex:1;height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
-.progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
-.count{font-size:14px;color:var(--muted);white-space:nowrap}
-.card{
-  display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:14px;margin:10px 0;
-}
-.card.done{opacity:.6}
-.card.done .name{text-decoration:line-through}
-.check{
-  flex:0 0 52px;min-height:52px;align-self:flex-start;border-radius:14px;border:2px solid var(--line);
-  background:var(--card2);color:transparent;font-size:28px;font-weight:700;cursor:pointer;font-family:inherit;
-}
-.card.done .check{background:var(--ok);border-color:var(--ok);color:var(--okText)}
-.body{flex:1;min-width:0}
-.name{font-size:18px;font-weight:700;direction:ltr;text-align:right;unicode-bidi:plaintext}
-.daytag{font-size:12px;color:var(--accent);margin-bottom:2px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
-.chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
-.chip.warn{border-color:var(--warn);color:var(--warn)}
-.chip.btn{cursor:pointer;color:var(--accent);border-color:var(--accent);background:transparent;font:inherit;font-size:14px;min-height:34px}
-.note{font-size:13px;color:var(--warn);margin:4px 0 6px}
-.vid{
-  display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;width:100%;
-  background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:12px;
-  font:inherit;font-weight:700;text-decoration:none;cursor:pointer;
-}
-.vid.app{margin-top:8px;color:var(--text);border-color:var(--line)}
-.vid.off{color:var(--muted);border-color:var(--line);cursor:default}
-.btn{
-  min-height:50px;width:100%;margin-top:10px;font:inherit;font-weight:700;color:var(--text);
-  background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;padding:0 12px;
-}
-.btn.accent{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
-.row2{display:flex;gap:8px}
-.row2 .btn{margin-top:10px}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:4px 14px}
-details.log{background:var(--card2);margin:8px 0}
-summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
-details p{margin:6px 0 12px;color:var(--muted);font-size:15px}
-.empty{text-align:center;color:var(--muted);padding:30px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+.view{display:none}.view.on{display:block}
+h2{margin:0;font-size:22px;font-weight:800}
+.muted{color:var(--muted)}
+.num,.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- hero ---------- */
+.hero{display:flex;align-items:center;gap:16px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:22px;margin:6px 0 12px}
+.ring{position:relative;width:84px;height:84px;flex:0 0 84px}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:var(--raised)}
+.ring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.heroTxt{flex:1;min-width:0}
+.heroTxt h2{font-size:24px}
+.heroStats{display:flex;gap:18px;margin-top:6px;font-size:14px;color:var(--muted)}
+.heroStats b{color:var(--text);font-weight:700;font-size:17px;margin-inline-end:4px}
+
+/* ---------- days ---------- */
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.day{min-height:56px;border:1px solid var(--line);background:var(--surface);border-radius:16px;font-weight:700;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.day small{font-weight:400;font-size:11.5px;color:var(--muted)}
+.day.on{background:var(--gold);border-color:var(--gold);color:var(--goldInk)}
+.day.on small{color:var(--goldInk);opacity:.75}
+.day.full:not(.on){border-color:var(--gold)}
+
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.search{flex:1;min-height:48px;padding:0 16px;font:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:14px;outline:none}
+.search:focus{border-color:var(--gold)}
+
+.banner{display:flex;align-items:center;gap:10px;background:var(--goldSoft);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.banner span{flex:1}
+.banner button{border:0;background:var(--gold);color:var(--goldInk);border-radius:10px;min-height:40px;padding:0 12px;font-weight:700}
+.banner .x{background:transparent;color:var(--muted);font-size:20px;padding:0 6px}
+
+/* ---------- exercise ---------- */
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:20px;margin:10px 0;overflow:hidden}
+.ex.done{border-color:var(--gold)}
+.exhead{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;background:transparent;border:0;text-align:start}
+.idx{flex:0 0 38px;height:38px;border-radius:12px;background:var(--raised);display:grid;place-items:center;font-weight:800;font-size:16px}
+.ex.done .idx{background:var(--gold);color:var(--goldInk)}
+.exmain{flex:1;min-width:0}
+.exname{font-weight:700;font-size:17px;direction:ltr;text-align:right;unicode-bidi:plaintext;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exmeta{font-size:13px;color:var(--muted)}
+.exmeta.warn{color:var(--warn)}
+.exprog{font-weight:700;font-size:15px;color:var(--muted)}
+.ex.done .exprog{color:var(--gold)}
+.chev{width:18px;height:18px;transition:transform .2s;color:var(--muted)}
+.ex.open .chev{transform:rotate(180deg)}
+.exbody{display:none;padding:0 14px 14px}
+.ex.open .exbody{display:block}
 .last{font-size:13px;color:var(--muted);margin:0 0 8px;direction:ltr;text-align:right;unicode-bidi:plaintext}
-.setrow{display:flex;align-items:center;gap:8px;margin:6px 0}
-.setrow b{flex:0 0 26px;text-align:center;color:var(--muted)}
-.win{
-  flex:1;min-width:0;min-height:48px;padding:6px 10px;font:inherit;font-size:17px;text-align:center;
-  color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;outline:none;
-}
-.win:focus{border-color:var(--accent)}
-.lbl{font-size:12px;color:var(--muted);margin:2px 0}
-.rest{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
-.rest button{flex:1;min-width:70px}
-.editbox{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
-.editbox label{flex:1;min-width:90px;font-size:13px;color:var(--muted)}
-.editbox .win{width:100%;margin-top:2px}
+.colh{display:grid;grid-template-columns:26px 1fr 1fr 52px;gap:8px;font-size:12px;color:var(--muted);margin:2px 0 4px;text-align:center}
+
+/* set row — the memorable part */
+.srow{display:grid;grid-template-columns:26px 1fr 1fr 52px;gap:8px;align-items:center;margin:8px 0}
+.sn{text-align:center;font-weight:700;color:var(--muted)}
+.step{direction:ltr;display:flex;align-items:center;background:var(--raised);border-radius:14px;border:1px solid var(--line);height:52px;overflow:hidden}
+.step button{flex:0 0 34px;height:100%;border:0;background:transparent;font-size:22px;font-weight:700;color:var(--gold)}
+.step button:active{background:var(--goldSoft)}
+.step input{flex:1;min-width:0;width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;font-size:19px;font-weight:700;color:var(--text);outline:none;font-variant-numeric:tabular-nums;padding:0}
+.step input.sug{color:var(--muted);font-weight:600}
+.step:focus-within{border-color:var(--gold)}
+.ok{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--muted);font-size:24px;font-weight:800;display:grid;place-items:center}
+.srow.done .ok{background:var(--gold);border-color:var(--gold);color:var(--goldInk)}
+.srow.done .step{opacity:.7}
+
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--raised);font-weight:700;padding:0 12px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--goldInk)}
+.btn.ghost{background:transparent}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}
+.note{font-size:13px;color:var(--warn);margin:6px 0}
+.editbox{display:flex;gap:8px;align-items:flex-end;margin:8px 0;flex-wrap:wrap}
+.editbox label{flex:1;min-width:100px;font-size:13px;color:var(--muted)}
+.editbox input{width:100%;min-height:48px;margin-top:2px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);text-align:center;font:inherit;font-size:17px}
+
+/* ---------- cards in progress/settings ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0}
+.panel h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--raised);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:800;color:var(--gold)}
+.stat span{font-size:12px;color:var(--muted)}
+.bars{direction:ltr;display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.bar i{display:block;width:100%;background:var(--gold);border-radius:6px 6px 2px 2px;min-height:3px}
+.bar i.zero{background:var(--line)}
+.bar small{font-size:10px;color:var(--muted)}
+.rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rec:last-child{border:0}
+.rec .n{direction:ltr;unicode-bidi:plaintext;font-weight:600}
+.rec .v{color:var(--muted);font-size:13px;white-space:nowrap}
+.seg{display:flex;gap:8px;margin-top:6px}
+.seg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:700}
+.seg button.on{background:var(--gold);border-color:var(--gold);color:var(--goldInk)}
+.msg{min-height:22px;font-size:14px;color:var(--gold);margin-top:6px}
+details{border-top:1px solid var(--line);padding:2px 0}
+details summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details p{margin:2px 0 12px;color:var(--muted);font-size:14.5px}
+.empty{text-align:center;color:var(--muted);padding:26px 0}
+
+/* ---------- timer + nav ---------- */
 #timer{
-  position:fixed;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;gap:10px;
-  padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--accent);z-index:10;
+  position:fixed;inset-inline:12px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 10px);
+  max-width:576px;margin-inline:auto;display:none;align-items:center;gap:8px;padding:10px 12px;
+  background:var(--surface);border:2px solid var(--gold);border-radius:20px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35)
 }
 #timer.on{display:flex}
-#timer.end{background:var(--accent);color:var(--accentText)}
-#tt{font-size:30px;font-weight:700;min-width:96px;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
-#timer button{min-height:46px;padding:0 16px;font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
-.hist{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.stats{display:flex;gap:8px;margin:8px 0}
-.stat{flex:1;background:var(--card2);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:22px;color:var(--accent)}
-.stat span{font-size:12px;color:var(--muted)}
-.msg{font-size:14px;color:var(--ok);min-height:22px}
+#timer .lbl{font-size:12px;color:var(--muted);line-height:1.2}
+#tt{flex:1;text-align:center;font-size:34px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+#timer button{min-height:46px;min-width:50px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:700}
+#timer.end{background:var(--gold);color:var(--goldInk)}
+#timer.end .lbl{color:var(--goldInk)}
+nav.bottom{
+  position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)
+}
+nav.bottom div{display:flex;max-width:600px;margin:0 auto}
+nav.bottom button{flex:1;height:var(--nav);border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:12px;font-weight:600}
+nav.bottom button svg{width:24px;height:24px}
+nav.bottom button.on{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>برنامج الجيم</h1>
-  <div class="sub" id="today"></div>
-</header>
-
-<input class="search" id="q" type="search" placeholder="ابحث عن تمرين بالاسم…" autocomplete="off" enterkeyhint="search">
-<nav class="tabs" id="tabs" aria-label="أيام التمرين"></nav>
-<div class="bar">
-  <div class="progress"><i id="pbar"></i></div>
-  <div class="count" id="pcount"></div>
-</div>
-<main id="list"></main>
-<button class="btn" id="reset" type="button">تصفير علامات اليوم</button>
-
-<details id="progressBox">
-  <summary>📈 سجل التقدم</summary>
-  <div id="progressBody"></div>
-</details>
-
-<details>
-  <summary>⚙️ الإعدادات والنسخ الاحتياطي</summary>
-  <div class="row2">
-    <button class="btn" id="themeBtn" type="button">☀️ / 🌙 تغيير الوضع</button>
-    <button class="btn" id="wakeBtn" type="button">إبقاء الشاشة شغالة</button>
+<!-- ============ التمارين ============ -->
+<section id="v-work" class="view on">
+  <div id="bk"></div>
+  <div class="hero">
+    <div class="ring">
+      <svg width="84" height="84" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="ringFg" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="226.2"/></svg>
+      <b id="ringTxt">0%</b>
+    </div>
+    <div class="heroTxt">
+      <h2 id="heroTitle">اليوم 1</h2>
+      <div class="muted" id="heroSub"></div>
+      <div class="heroStats"><span><b id="stSets">0</b>سيت</span><span><b id="stVol">0</b>كجم</span></div>
+    </div>
   </div>
-  <div class="row2">
-    <button class="btn" id="exportBtn" type="button">⬇ تصدير البيانات</button>
-    <button class="btn" id="importBtn" type="button">⬆ استيراد البيانات</button>
+  <div class="days" id="days"></div>
+  <div class="tools"><input class="search" id="q" type="search" placeholder="ابحث عن تمرين بالاسم" autocomplete="off" enterkeyhint="search"></div>
+  <div id="list"></div>
+  <button class="btn ghost" id="reset" type="button" style="width:100%;margin-top:6px">تصفير علامات اليوم</button>
+</section>
+
+<!-- ============ التقدم ============ -->
+<section id="v-prog" class="view">
+  <h2 style="margin:8px 2px 4px">التقدم</h2>
+  <div class="panel"><div class="stats" id="pStats"></div></div>
+  <div class="panel"><h3>حجم التمرين آخر 14 يوم (كجم)</h3><div class="bars" id="pBars"></div></div>
+  <div class="panel"><h3>آخر أوزانك</h3><div id="pRecs"></div></div>
+</section>
+
+<!-- ============ الإعدادات ============ -->
+<section id="v-set" class="view">
+  <h2 style="margin:8px 2px 4px">الإعدادات</h2>
+  <div class="panel"><h3>مدة الراحة بعد كل سيت</h3>
+    <div class="seg" id="restSeg"></div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">بتشتغل تلقائيًا لما تضغط ✓ على السيت.</p>
   </div>
-  <input type="file" id="importFile" accept="application/json,.json" hidden>
-  <div class="msg" id="msg"></div>
-  <p>التصدير بينزل ملف فيه كل أوزانك وسجلك وتعديلاتك. احتفظ بيه، ولو مسحت بيانات المتصفح استورده تاني.</p>
-</details>
+  <div class="panel"><h3>المظهر</h3>
+    <div class="seg"><button id="thDark" type="button">غامق</button><button id="thLight" type="button">فاتح</button></div>
+    <button class="btn" id="wakeBtn" type="button" style="width:100%;margin-top:10px;flex:none">إبقاء الشاشة شغالة</button>
+  </div>
+  <div class="panel"><h3>النسخ الاحتياطي</h3>
+    <div class="row" style="margin-top:0"><button class="btn gold" id="exportBtn" type="button">تصدير</button><button class="btn" id="copyBtn" type="button">نسخ كنص</button><button class="btn" id="importBtn" type="button">استيراد</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <div class="msg" id="msg"></div>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">أوزانك محفوظة في المتصفح بس. النسخة اللي على الهوم اسكرين ليها تخزين مستقل عن Safari، فأي حاجة سجلتها في Safari مش هتظهر فيها. صدّر ملف كل أسبوع، وعشان تنقل بياناتك استوردها في النسخة الجديدة.</p>
+  </div>
+  <div class="panel"><h3>دليل سريع (من الـPDF)</h3>
+    <details><summary>سيتات الإحماء (W.U)</summary><p>وزن خفيف يجهّز جسمك، ومش محسوب في حجم الأسبوع. اعملها ببطء وبنفس عدد تكرارات التمرين الأساسي.</p></details>
+    <details><summary>السيتات الأساسية (Working sets)</summary><p>هي السيتات المحسوبة في حجم التمرين. اختار وزن يتعبك وتوصل بيه لعدد التكرارات بفورم نضيف. لو عديت المدى بسهولة، الوزن خفيف.</p></details>
+    <details><summary>سيت Back off</summary><p>لو ظهر في برنامجك: في آخر سيت نزّل الوزن 15-20% وكمّل لحد الفشل.</p></details>
+    <details><summary>RIR</summary><p>عدد التكرارات اللي كنت لسه تقدر تعملها قبل ما توصل للفشل.</p></details>
+    <details><summary>Supersets وPartials</summary><p>Superset: تمرينين ورا بعض من غير راحة. Partials: تكرارات جزئية بعد الفشل، وبتعملها بس لو المدرب طلبها.</p></details>
+    <details><summary>نصايح عامة</summary><p>سجّل أوزانك وتكراراتك ومتعتمدش على الحفظ. الزم نفس التمارين وترتيبها وماتغيّرش كل أسبوع. خد أيام الراحة حتى لو حاسس إنك كويس. صوّر سيت واحد من كل تمرين وابعته يوم المتابعة.</p></details>
+    <details><summary>أخطاء الكارديو</summary><p>متعملش الكارديو قبل التمرين عشان تخلص بسرعة. متأجلوش لبكره. متمسكش في مقابض الجهاز وهو مايل، لأنه بيقلل المجهود.</p></details>
+    <details><summary>ملاحظات على البيانات</summary><p id="notes"></p></details>
+  </div>
+</section>
 
-<details>
-  <summary>ملاحظات من الـPDF</summary>
-  <p id="notes"></p>
-</details>
-
-<div id="timer" role="timer" aria-live="off">
+<div id="timer" role="timer">
   <button id="tMinus" type="button">-30</button>
-  <div id="tt">0:00</div>
+  <div style="flex:1"><div class="lbl">راحة</div><div id="tt">0:00</div></div>
   <button id="tPlus" type="button">+30</button>
-  <button id="tStop" type="button">إيقاف</button>
+  <button id="tStop" type="button">تخطي</button>
 </div>
+
+<nav class="bottom"><div>
+  <button data-v="work" class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>تمارين</button>
+  <button data-v="prog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>التقدم</button>
+  <button data-v="set" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
+</div></nav>
 
 <script>
 /* =====================================================================
@@ -231,225 +306,271 @@ const NOTES = [
 /* ============================ نهاية البيانات ============================ */
 
 /* ===================== التخزين ===================== */
-const K = { done:"gym_done_v1", logs:"gym_logs_v2", ov:"gym_override_v2", hist:"gym_hist_v2", theme:"gym_theme_v2", wake:"gym_wake_v2" };
+const K = { done:"gym_done_v1", logs:"gym_logs_v2", ov:"gym_override_v2", hist:"gym_hist_v2", theme:"gym_theme_v2", wake:"gym_wake_v2",
+            rest:"gym_rest_v3", day:"gym_day_v3", bk:"gym_lastbackup_v3", bkx:"gym_bkdismiss_v3" };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const pad = n => String(n).padStart(2, "0");
+const dstr = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const todayStr = () => dstr(new Date());
 const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch(e){ return def; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const exId = (day, ex) => day.id + "|" + ex.name;
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
+const fmtN = n => (Math.round(n * 100) / 100).toString();
 
 let state = load(K.done, null);
 if (!state || state.date !== todayStr() || !state.done) state = { date: todayStr(), done: {} };
-let logs = load(K.logs, {});   // { id: [ {date, sets:[{w,r}]} ] }
-let ov   = load(K.ov, {});     // { id: {wu, sets} }
-let hist = load(K.hist, {});   // { "YYYY-MM-DD": عدد التمارين المنجزة }
+let logs = load(K.logs, {});    // { id: [ {date, sets:[{w,r,d}]} ] }
+let ov   = load(K.ov, {});      // تعديل السيتات { id:{wu,sets} }
+let hist = load(K.hist, {});    // { تاريخ: عدد التمارين المنجزة }
+let restSec = load(K.rest, 120);
+let current = Math.min(Math.max(load(K.day, 0), 0), DAYS.length - 1);
+let query = "";
+const openCards = new Set(), openEdits = new Set();
 const saveDone = () => store(K.done, state);
+const saveLogs = () => store(K.logs, logs);
 
-/* ===================== مساعدات ===================== */
+/* ===================== منطق التسجيل ===================== */
 function eff(day, ex){
   const o = ov[exId(day, ex)] || {};
-  return {
-    wu:   o.wu   !== undefined ? o.wu   : ex.wu,
-    sets: o.sets !== undefined ? o.sets : ex.sets
-  };
+  return { wu: o.wu !== undefined ? o.wu : ex.wu, sets: o.sets !== undefined ? o.sets : ex.sets };
 }
+const dayEx = id => { const day = DAYS.find(d => id.startsWith(d.id + "|")); return { day, ex: day && day.exercises.find(x => exId(day, x) === id) }; };
 function todayEntry(id, create){
-  const arr = logs[id] || (create ? (logs[id] = []) : []);
+  let arr = logs[id]; if (!arr && create) arr = logs[id] = [];
+  if (!arr) return null;
   let e = arr.find(x => x.date === todayStr());
   if (!e && create){ e = { date: todayStr(), sets: [] }; arr.push(e); }
-  return e;
+  return e || null;
 }
 function lastEntry(id){
   const arr = (logs[id] || []).filter(x => x.date !== todayStr() && x.sets.some(s => s.w || s.r));
   return arr.length ? arr[arr.length - 1] : null;
 }
+function suggest(id, i, ex){
+  const last = lastEntry(id);
+  const s = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
+  return { w: s ? s.w : "", r: s ? s.r : (parseInt(ex.reps, 10) || "") };
+}
+function rowCount(id, day, ex){
+  const te = todayEntry(id, false), e = eff(day, ex);
+  return Math.max(te ? te.sets.length : 0, e.sets != null ? e.sets : 3, 1);
+}
+/* بيكتب الصفوف لحد i بقيمها الظاهرة، عشان القيم الجاهزة (من آخر مرة) تتثبت أول ما تلمس أي سيت */
+function ensureRows(id, upto, ex){
+  const te = todayEntry(id, true);
+  while (te.sets.length <= upto){ const s = suggest(id, te.sets.length, ex); te.sets.push({ w:String(s.w), r:String(s.r), d:false }); }
+  return te;
+}
+function exDone(id, day, ex){
+  const te = todayEntry(id, false), n = rowCount(id, day, ex);
+  return !!state.done[id] || (!!te && te.sets.length >= n && te.sets.slice(0, n).every(s => s.d));
+}
+function setsDoneCount(id){ const te = todayEntry(id, false); return te ? te.sets.filter(s => s.d).length : 0; }
 function updateHist(){
   const n = Object.keys(state.done).length;
   if (n > 0) hist[state.date] = n; else delete hist[state.date];
   store(K.hist, hist);
 }
-
-/* ===================== العرض ===================== */
-let current = 0, query = "";
-const openLogs = new Set();
-const openEdits = new Set();
-
-function chips(day, ex){
-  const e = eff(day, ex), id = exId(day, ex);
-  let h = "";
-  if (e.sets == null) {
-    h += '<span class="chip warn">السيتات: غير واضح' + (ex.seen != null ? ' (الظاهر: ' + esc(ex.seen) + ')' : '') + '</span>';
-  } else {
-    if (e.wu != null) h += '<span class="chip">إحماء ' + esc(e.wu) + '</span>';
-    h += '<span class="chip">أساسي ' + esc(e.sets) + '</span>';
-  }
-  h += '<span class="chip">' + esc(ex.reps) + ' تكرار</span>';
-  h += '<button class="chip btn edit" type="button" data-id="' + esc(id) + '">✎ تعديل</button>';
-  return h;
+function volumeOn(date){
+  let v = 0, sets = 0;
+  for (const id in logs) (logs[id] || []).forEach(e => { if (e.date === date) e.sets.forEach(s => { if (s.d){ v += num(s.w) * num(s.r); sets++; } }); });
+  return { v, sets };
 }
 
-function editBox(day, ex){
-  const id = exId(day, ex), e = eff(day, ex);
+/* ===================== العرض: التمارين ===================== */
+function rowHtml(id, i, ex, te){
+  const stored = te && te.sets[i];
+  const v = stored || Object.assign(suggest(id, i, ex), { d:false });
+  const sug = !stored;
+  const a = 'data-id="' + esc(id) + '" data-i="' + i + '"';
+  return '<div class="srow' + (v.d ? ' done' : '') + '" ' + a + '>' +
+    '<span class="sn">' + (i+1) + '</span>' +
+    '<div class="step"><button type="button" data-act="step" data-k="w" data-d="-1" aria-label="أنقص الوزن">−</button>' +
+      '<input class="' + (sug ? 'sug ' : '') + 'num" inputmode="decimal" data-k="w" ' + a + ' value="' + esc(v.w) + '" placeholder="0" aria-label="الوزن بالكجم">' +
+      '<button type="button" data-act="step" data-k="w" data-d="1" aria-label="زوّد الوزن">+</button></div>' +
+    '<div class="step"><button type="button" data-act="step" data-k="r" data-d="-1" aria-label="أنقص التكرارات">−</button>' +
+      '<input class="' + (sug ? 'sug ' : '') + 'num" inputmode="numeric" data-k="r" ' + a + ' value="' + esc(v.r) + '" placeholder="0" aria-label="التكرارات">' +
+      '<button type="button" data-act="step" data-k="r" data-d="1" aria-label="زوّد التكرارات">+</button></div>' +
+    '<button type="button" class="ok" data-act="ok" aria-label="تم السيت">✓</button></div>';
+}
+
+function editBox(id, e){
   if (!openEdits.has(id)) return "";
   return '<div class="editbox">' +
-    '<label>سيتات الإحماء<input class="win" id="ew-' + esc(id) + '" type="number" inputmode="numeric" min="0" value="' + (e.wu == null ? "" : esc(e.wu)) + '"></label>' +
-    '<label>السيتات الأساسية<input class="win" id="es-' + esc(id) + '" type="number" inputmode="numeric" min="0" value="' + (e.sets == null ? "" : esc(e.sets)) + '"></label>' +
-    '<button class="btn accent saveedit" type="button" data-id="' + esc(id) + '" style="margin-top:0">حفظ</button>' +
-    '<button class="btn clearedit" type="button" data-id="' + esc(id) + '" style="margin-top:0">رجوع للأصل</button>' +
-    '</div>';
+    '<label>سيتات الإحماء<input id="ew-' + esc(id) + '" type="number" inputmode="numeric" min="0" value="' + (e.wu == null ? "" : esc(e.wu)) + '"></label>' +
+    '<label>السيتات الأساسية<input id="es-' + esc(id) + '" type="number" inputmode="numeric" min="0" value="' + (e.sets == null ? "" : esc(e.sets)) + '"></label>' +
+    '<button class="btn gold" type="button" data-act="saveedit" data-id="' + esc(id) + '" style="flex:0 0 auto">حفظ</button>' +
+    '<button class="btn" type="button" data-act="clearedit" data-id="' + esc(id) + '" style="flex:0 0 auto">الأصل</button></div>';
 }
 
-function logBox(day, ex){
-  const id = exId(day, ex), e = eff(day, ex);
-  const te = todayEntry(id, false);
-  const last = lastEntry(id);
-  const n = Math.max(te ? te.sets.length : 0, e.sets != null ? e.sets : 2, 1);
-  let rows = "";
-  for (let i = 0; i < n; i++){
-    const cur = te && te.sets[i] || {};
-    const ls = last && last.sets[i] || {};
-    rows += '<div class="setrow"><b>' + (i+1) + '</b>' +
-      '<input class="win" type="text" inputmode="decimal" placeholder="' + esc(ls.w || "وزن") + '" value="' + esc(cur.w || "") + '" data-id="' + esc(id) + '" data-i="' + i + '" data-k="w" aria-label="الوزن">' +
-      '<input class="win" type="text" inputmode="numeric" placeholder="' + esc(ls.r || "تكرار") + '" value="' + esc(cur.r || "") + '" data-id="' + esc(id) + '" data-i="' + i + '" data-k="r" aria-label="التكرارات">' +
-      '</div>';
-  }
-  const lastTxt = last
-    ? 'آخر مرة (' + last.date + '): ' + last.sets.filter(s => s.w || s.r).map(s => (s.w || "?") + "×" + (s.r || "?")).join(" | ")
-    : 'مفيش تسجيل سابق';
-  return '<details class="log" data-id="' + esc(id) + '"' + (openLogs.has(id) ? " open" : "") + '>' +
-    '<summary>📝 تسجيل الأوزان</summary>' +
-    '<div class="last">' + esc(lastTxt) + '</div>' +
-    '<div class="lbl">الوزن ‎|‎ التكرارات</div>' + rows +
-    '<div class="row2"><button class="btn addset" type="button" data-id="' + esc(id) + '">+ سيت</button></div>' +
-    '<div class="rest">' +
-      '<button class="btn tbtn" type="button" data-s="90">⏱ 1:30</button>' +
-      '<button class="btn tbtn" type="button" data-s="120">⏱ 2:00</button>' +
-      '<button class="btn tbtn" type="button" data-s="180">⏱ 3:00</button>' +
-    '</div></details>';
-}
-
-function card(day, ex, showDay){
-  const id = exId(day, ex), done = !!state.done[id];
+function card(day, ex, n, showDay){
+  const id = exId(day, ex), e = eff(day, ex), te = todayEntry(id, false);
+  const rows = rowCount(id, day, ex), done = exDone(id, day, ex), open = openCards.has(id);
   const m = ex.video && ex.video.match(/[?&]v=([\w-]{11})/);
-  const vid = ex.video
-    ? '<a class="vid" href="' + esc(ex.video) + '" target="_blank" rel="noopener noreferrer">▶ شاهد الفيديو</a>' +
-      (m ? '<a class="vid app" href="youtube://www.youtube.com/watch?v=' + m[1] + '">📲 افتح في تطبيق يوتيوب</a>' : '')
-    : '<span class="vid off">لا يوجد فيديو</span>';
-  return '<div class="card' + (done ? ' done' : '') + '">' +
-    '<button class="check" type="button" data-id="' + esc(id) + '" aria-label="تم">✓</button>' +
-    '<div class="body">' +
-      (showDay ? '<div class="daytag">' + esc(day.label) + '</div>' : '') +
-      '<div class="name">' + esc(ex.name) + '</div>' +
-      '<div class="chips">' + chips(day, ex) + '</div>' +
-      editBox(day, ex) +
-      (ex.note ? '<div class="note">' + esc(ex.note) + '</div>' : '') +
-      logBox(day, ex) +
-      vid +
-    '</div></div>';
+  const last = lastEntry(id);
+  const lastTxt = last ? 'آخر مرة (' + last.date + '): ' + last.sets.filter(s => s.w || s.r).map(s => (s.w || "?") + "×" + (s.r || "?")).join("  ") : "";
+  let body = "";
+  if (last) body += '<div class="last">' + esc(lastTxt) + '</div>';
+  if (e.wu) body += '<div class="muted" style="font-size:13px">إحماء: ' + esc(e.wu) + ' سيت قبل الأساسي</div>';
+  body += '<div class="colh"><span></span><span>الوزن (كجم)</span><span>التكرارات</span><span></span></div>';
+  for (let i = 0; i < rows; i++) body += rowHtml(id, i, ex, te);
+  body += '<div class="row"><button class="btn ghost" type="button" data-act="addset" data-id="' + esc(id) + '">+ سيت</button>' +
+          '<button class="btn ghost" type="button" data-act="delset" data-id="' + esc(id) + '">− سيت</button>' +
+          '<button class="btn ghost" type="button" data-act="edit" data-id="' + esc(id) + '">✎ الأرقام</button></div>';
+  body += editBox(id, e);
+  if (ex.note) body += '<div class="note">' + esc(ex.note) + '</div>';
+  body += '<div class="row">' +
+    (ex.video ? '<a class="btn" href="' + esc(ex.video) + '" target="_blank" rel="noopener noreferrer">▶ فيديو الشرح</a>' : '<span class="btn muted" style="display:flex;align-items:center;justify-content:center">لا يوجد فيديو</span>') +
+    (m ? '<a class="btn" href="youtube://www.youtube.com/watch?v=' + m[1] + '">📲 تطبيق يوتيوب</a>' : '') + '</div>';
+  body += '<div class="row"><button class="btn ' + (state.done[id] ? '' : 'gold') + '" type="button" data-act="finish" data-id="' + esc(id) + '">' + (state.done[id] ? 'إلغاء إنهاء التمرين' : 'تم التمرين ✓') + '</button></div>';
+
+  const meta = e.sets == null
+    ? '<div class="exmeta warn">السيتات غير واضحة' + (ex.seen != null ? ' (الظاهر: ' + esc(ex.seen) + ')' : '') + ' · ' + esc(ex.reps) + ' تكرار</div>'
+    : '<div class="exmeta">' + esc(e.sets) + ' × ' + esc(ex.reps) + ' تكرار' + '</div>';
+  return '<article class="ex' + (done ? ' done' : '') + (open ? ' open' : '') + '" data-id="' + esc(id) + '">' +
+    '<button class="exhead" type="button" data-act="toggle" data-id="' + esc(id) + '">' +
+      '<span class="idx">' + (done ? '✓' : n) + '</span>' +
+      '<span class="exmain"><div class="exname">' + esc(ex.name) + '</div>' + (showDay ? '<div class="exmeta" style="color:var(--gold)">' + esc(day.label) + '</div>' : meta) + '</span>' +
+      '<span class="exprog tnum">' + setsDoneCount(id) + '/' + rows + '</span>' +
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+    '</button><div class="exbody">' + body + '</div></article>';
 }
 
+function renderDays(){
+  $("#days").innerHTML = DAYS.map((d, i) => {
+    const total = d.exercises.length, n = d.exercises.filter(ex => exDone(exId(d, ex), d, ex)).length;
+    return '<button class="day' + (i === current && !query ? ' on' : '') + (n === total ? ' full' : '') + '" type="button" data-act="day" data-i="' + i + '">' +
+      d.label.replace("اليوم ", "يوم ") + '<small>' + n + '/' + total + '</small></button>';
+  }).join("");
+}
+function renderHero(){
+  const d = DAYS[current];
+  const total = d.exercises.length, n = d.exercises.filter(ex => exDone(exId(d, ex), d, ex)).length;
+  const pct = total ? n / total : 0;
+  $("#ringFg").style.strokeDashoffset = 226.2 * (1 - pct);
+  $("#ringTxt").textContent = Math.round(pct * 100) + "%";
+  $("#heroTitle").textContent = d.label;
+  $("#heroSub").textContent = n + " من " + total + " تمارين";
+  const t = volumeOn(todayStr());
+  $("#stSets").textContent = t.sets; $("#stVol").textContent = Math.round(t.v).toLocaleString("en");
+}
 function render(){
+  const y = window.scrollY;
   const q = query.trim().toLowerCase();
-  let html = "", total = 0, doneN = 0;
-  if (q) {
-    let n = 0;
-    DAYS.forEach(d => d.exercises.forEach(ex => {
-      if (ex.name.toLowerCase().includes(q)) { html += card(d, ex, true); n++; }
-    }));
-    if (!n) html = '<div class="empty">مفيش تمرين بالاسم ده</div>';
-    DAYS.forEach(d => d.exercises.forEach(ex => { total++; if (state.done[exId(d, ex)]) doneN++; }));
+  let html = "";
+  if (q){
+    let c = 0;
+    DAYS.forEach(d => d.exercises.forEach((ex, i) => { if (ex.name.toLowerCase().includes(q)){ html += card(d, ex, i + 1, true); c++; } }));
+    if (!c) html = '<div class="empty">مفيش تمرين بالاسم ده</div>';
   } else {
     const d = DAYS[current];
-    d.exercises.forEach(ex => { html += card(d, ex, false); total++; if (state.done[exId(d, ex)]) doneN++; });
+    d.exercises.forEach((ex, i) => { html += card(d, ex, i + 1, false); });
   }
   $("#list").innerHTML = html;
-  $("#pbar").style.width = (total ? doneN / total * 100 : 0) + "%";
-  $("#pcount").textContent = doneN + " / " + total + (q ? " (كل الأيام)" : "");
-  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === current && !q));
+  renderDays(); renderHero(); renderBanner();
+  window.scrollTo(0, y);
 }
 
-function buildTabs(){
-  $("#tabs").innerHTML = DAYS.map((d, i) =>
-    '<button class="tab" type="button" data-i="' + i + '">' + esc(d.label) + '<small>' + d.exercises.length + ' تمارين</small></button>'
-  ).join("");
-}
-
-/* ===================== الأحداث ===================== */
-$("#tabs").addEventListener("click", e => {
-  const b = e.target.closest(".tab"); if (!b) return;
-  current = +b.dataset.i; query = ""; $("#q").value = ""; render();
-});
-
-$("#list").addEventListener("click", e => {
-  const t = e.target;
-  let b;
-  if ((b = t.closest(".check"))) {
-    const id = b.dataset.id;
-    if (state.done[id]) delete state.done[id]; else state.done[id] = true;
-    saveDone(); updateHist(); render(); renderProgress(); return;
+/* ===================== أحداث التمارين ===================== */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "day"){ current = +b.dataset.i; query = ""; $("#q").value = ""; store(K.day, current); render(); return; }
+  if (act === "toggle"){ if (openCards.has(id)) openCards.delete(id); else openCards.add(id); b.closest(".ex").classList.toggle("open"); return; }
+  if (act === "step"){
+    const row = b.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, k = b.dataset.k, d = +b.dataset.d;
+    const inp = row.querySelector('input[data-k="' + k + '"]');
+    const { ex } = dayEx(rid);
+    const cur = inp.value === "" ? 0 : num(inp.value);
+    const stepV = k === "w" ? 2.5 : 1;
+    const next = Math.max(0, cur + d * stepV);
+    ensureRows(rid, i, ex);
+    const te = todayEntry(rid, true); te.sets[i][k] = fmtN(next); saveLogs();
+    inp.value = fmtN(next); inp.classList.remove("sug");
+    // اللمس بيثبّت الوزن والتكرار الظاهرين للصف
+    const other = row.querySelector('input[data-k="' + (k === "w" ? "r" : "w") + '"]');
+    te.sets[i][k === "w" ? "r" : "w"] = other.value; other.classList.remove("sug"); saveLogs();
+    return;
   }
-  if ((b = t.closest(".edit"))) {
-    const id = b.dataset.id;
-    if (openEdits.has(id)) openEdits.delete(id); else openEdits.add(id);
-    render(); return;
+  if (act === "ok"){
+    const row = b.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i;
+    const { day, ex } = dayEx(rid);
+    const te = ensureRows(rid, i, ex);
+    te.sets[i].w = row.querySelector('input[data-k="w"]').value.trim();
+    te.sets[i].r = row.querySelector('input[data-k="r"]').value.trim();
+    te.sets[i].d = !te.sets[i].d;
+    saveLogs();
+    const all = te.sets.length >= rowCount(rid, day, ex) && te.sets.every(s => s.d);
+    if (all) state.done[rid] = true; else if (!te.sets[i].d && state.done[rid]) delete state.done[rid];
+    saveDone(); updateHist();
+    if (te.sets[i].d) startTimer(restSec);
+    openCards.add(rid); render(); return;
   }
-  if ((b = t.closest(".saveedit"))) {
-    const id = b.dataset.id;
-    const w = document.getElementById("ew-" + id).value.trim();
-    const s = document.getElementById("es-" + id).value.trim();
+  if (act === "addset"){ const { day, ex } = dayEx(id); ensureRows(id, rowCount(id, day, ex), ex); saveLogs(); openCards.add(id); render(); return; }
+  if (act === "delset"){
+    const { day, ex } = dayEx(id); const te = todayEntry(id, true), n = rowCount(id, day, ex);
+    if (n <= 1) return;
+    te.sets.length = Math.min(te.sets.length, n - 1);
+    if (!ov[id]) ov[id] = {};
+    ov[id].sets = n - 1; if (ov[id].wu === undefined) ov[id].wu = eff(day, ex).wu;
+    store(K.ov, ov); saveLogs(); render(); return;
+  }
+  if (act === "edit"){ if (openEdits.has(id)) openEdits.delete(id); else openEdits.add(id); render(); return; }
+  if (act === "saveedit"){
+    const w = document.getElementById("ew-" + id).value.trim(), s = document.getElementById("es-" + id).value.trim();
     ov[id] = { wu: w === "" ? null : Math.max(0, parseInt(w, 10)), sets: s === "" ? null : Math.max(0, parseInt(s, 10)) };
     store(K.ov, ov); openEdits.delete(id); render(); return;
   }
-  if ((b = t.closest(".clearedit"))) {
-    const id = b.dataset.id; delete ov[id]; store(K.ov, ov); openEdits.delete(id); render(); return;
+  if (act === "clearedit"){ delete ov[id]; store(K.ov, ov); openEdits.delete(id); render(); return; }
+  if (act === "finish"){
+    if (state.done[id]) delete state.done[id]; else state.done[id] = true;
+    saveDone(); updateHist(); render(); return;
   }
-  if ((b = t.closest(".addset"))) {
-    const id = b.dataset.id, te = todayEntry(id, true);
-    const day = DAYS.find(d => id.startsWith(d.id + "|")), ex = day && day.exercises.find(x => exId(day, x) === id);
-    const base = Math.max(te.sets.length, ex ? (eff(day, ex).sets || 2) : 2);
-    while (te.sets.length < base + 1) te.sets.push({ w:"", r:"" });
-    store(K.logs, logs); openLogs.add(id); render(); return;
+});
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.matches(".srow input")){
+    const row = t.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, { ex } = dayEx(rid);
+    const te = ensureRows(rid, i, ex);
+    te.sets[i][t.dataset.k] = t.value.trim();
+    const other = row.querySelector('input[data-k="' + (t.dataset.k === "w" ? "r" : "w") + '"]');
+    te.sets[i][t.dataset.k === "w" ? "r" : "w"] = other.value.trim();
+    t.classList.remove("sug"); other.classList.remove("sug");
+    saveLogs();
   }
-  if ((b = t.closest(".tbtn"))) { startTimer(+b.dataset.s); return; }
 });
-
-$("#list").addEventListener("input", e => {
-  const t = e.target;
-  if (!t.classList.contains("win") || !t.dataset.id || t.dataset.k == null) return;
-  const te = todayEntry(t.dataset.id, true), i = +t.dataset.i;
-  while (te.sets.length <= i) te.sets.push({ w:"", r:"" });
-  te.sets[i][t.dataset.k] = t.value.trim();
-  store(K.logs, logs);
-});
-
-$("#list").addEventListener("toggle", e => {
-  const d = e.target;
-  if (!d.classList || !d.classList.contains("log")) return;
-  if (d.open) openLogs.add(d.dataset.id); else openLogs.delete(d.dataset.id);
-}, true);
-
 $("#q").addEventListener("input", e => { query = e.target.value; render(); });
 $("#reset").addEventListener("click", () => {
-  state = { date: todayStr(), done: {} }; saveDone(); updateHist(); render(); renderProgress();
+  state = { date: todayStr(), done: {} };
+  for (const id in logs){ const e = (logs[id] || []).find(x => x.date === todayStr()); if (e) e.sets.forEach(s => s.d = false); }
+  saveDone(); saveLogs(); updateHist(); render(); renderProgress();
 });
 
-/* ===================== تايمر الراحة ===================== */
+/* ===================== التنقل ===================== */
+function showView(v){
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v === "prog") renderProgress();
+  window.scrollTo(0, 0);
+}
+document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showView(b.dataset.v); });
+
+/* ===================== التايمر ===================== */
 let endAt = 0, tick = null, ac = null, ended = false;
 function beep(){
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.25;
-    o.start(); o.stop(ac.currentTime + 0.5);
+    [0, 0.28].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.25; o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.18); });
   } catch(e){}
-  try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e){}
+  try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch(e){}
 }
-function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+const fmtT = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ":" + pad(s % 60); };
 function drawTimer(){
   const left = (endAt - Date.now()) / 1000;
-  $("#tt").textContent = fmt(left);
-  if (left <= 0 && !ended){ ended = true; $("#timer").classList.add("end"); $("#tt").textContent = "خلصت ✓"; beep(); }
+  if (left <= 0){ if (!ended){ ended = true; $("#timer").classList.add("end"); beep(); } $("#tt").textContent = "ابدأ السيت"; }
+  else $("#tt").textContent = fmtT(left);
 }
 function startTimer(sec){
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch(e){}
@@ -457,49 +578,64 @@ function startTimer(sec){
   $("#timer").classList.remove("end"); $("#timer").classList.add("on");
   clearInterval(tick); tick = setInterval(drawTimer, 250); drawTimer();
 }
-function stopTimer(){ clearInterval(tick); endAt = 0; $("#timer").classList.remove("on","end"); }
+function stopTimer(){ clearInterval(tick); endAt = 0; $("#timer").classList.remove("on", "end"); }
 $("#tStop").addEventListener("click", stopTimer);
 $("#tPlus").addEventListener("click", () => { if (!endAt) return; endAt += 30000; ended = false; $("#timer").classList.remove("end"); drawTimer(); });
 $("#tMinus").addEventListener("click", () => { if (!endAt) return; endAt -= 30000; drawTimer(); });
 document.addEventListener("visibilitychange", () => { if (endAt) drawTimer(); });
 
-/* ===================== سجل التقدم ===================== */
-function daysBetween(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+/* ===================== التقدم ===================== */
+const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000);
 function renderProgress(){
-  const dates = Object.keys(hist).sort();
-  const total = dates.length;
-  // أيام متتالية: بنتجاهل يوم راحة واحد بين يومين تمرين (الفرق ≤ 2 يوم)
+  const dates = Object.keys(hist).sort(), total = dates.length;
   let streak = 0;
-  if (total){
-    const last = dates[total - 1];
-    if (daysBetween(last, todayStr()) <= 2){
-      streak = 1;
-      for (let i = total - 1; i > 0; i--){
-        if (daysBetween(dates[i-1], dates[i]) <= 2) streak++; else break;
-      }
-    }
+  if (total && daysBetween(dates[total - 1], todayStr()) <= 2){
+    streak = 1;
+    for (let i = total - 1; i > 0; i--){ if (daysBetween(dates[i-1], dates[i]) <= 2) streak++; else break; }
   }
-  const rows = dates.slice(-14).reverse().map(d =>
-    '<div class="hist"><span>' + esc(d) + '</span><span>' + esc(hist[d]) + ' تمرين</span></div>').join("");
-  $("#progressBody").innerHTML =
-    '<div class="stats"><div class="stat"><b>' + total + '</b><span>أيام تمرين</span></div>' +
-    '<div class="stat"><b>' + streak + '</b><span>متتالية (مع تجاهل يوم راحة)</span></div></div>' +
-    (rows || '<p>لسه مفيش تمارين متسجلة. علّم تمرين بعلامة ✓ وهيظهر هنا.</p>');
+  const days14 = [];
+  for (let i = 13; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); days14.push(dstr(d)); }
+  const vols = days14.map(d => volumeOn(d).v);
+  const week = vols.slice(7).reduce((a, b) => a + b, 0);
+  $("#pStats").innerHTML =
+    '<div class="stat"><b>' + total + '</b><span>أيام تمرين</span></div>' +
+    '<div class="stat"><b>' + streak + '</b><span>أيام متتالية</span></div>' +
+    '<div class="stat"><b>' + Math.round(week).toLocaleString("en") + '</b><span>حجم آخر 7 أيام</span></div>';
+  const max = Math.max(...vols, 1);
+  $("#pBars").innerHTML = days14.map((d, i) =>
+    '<div class="bar"><i class="' + (vols[i] ? '' : 'zero') + '" style="height:' + (vols[i] ? Math.max(4, vols[i] / max * 86) : 3) + 'px" title="' + d + ': ' + Math.round(vols[i]) + '"></i><small>' + +d.slice(8) + '</small></div>').join("");
+  const recs = [];
+  for (const id in logs){
+    const arr = (logs[id] || []).filter(e => e.sets.some(s => s.d && num(s.w) > 0)); if (!arr.length) continue;
+    const lastE = arr[arr.length - 1]; let best = { w:0, r:0 };
+    arr.forEach(e => e.sets.forEach(s => { if (s.d && num(s.w) > best.w) best = { w:num(s.w), r:num(s.r) }; }));
+    recs.push({ name:id.split("|")[1], date:lastE.date, best, n:arr.length });
+  }
+  recs.sort((a, b) => b.date.localeCompare(a.date));
+  $("#pRecs").innerHTML = recs.length
+    ? recs.slice(0, 15).map(r => '<div class="rec"><span class="n">' + esc(r.name) + '</span><span class="v">أفضل: ' + fmtN(r.best.w) + '×' + fmtN(r.best.r) + ' · ' + r.n + ' مرة</span></div>').join("")
+    : '<div class="empty">ابدأ سجّل سيتاتك بزرار ✓ وهتظهر أوزانك هنا.</div>';
 }
 
-/* ===================== نسخ احتياطي ===================== */
+/* ===================== إعدادات ونسخ احتياطي ===================== */
+function renderRest(){
+  $("#restSeg").innerHTML = [[90, "1:30"], [120, "2:00"], [180, "3:00"]].map(([s, l]) =>
+    '<button type="button" class="' + (restSec === s ? "on" : "") + '" data-s="' + s + '">' + l + '</button>').join("");
+}
+$("#restSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; restSec = +b.dataset.s; store(K.rest, restSec); renderRest(); });
 const say = t => { $("#msg").textContent = t; };
+function backupData(){ return { app:"gym-plan", version:3, exported:new Date().toISOString(), logs, ov, hist, done:state }; }
 $("#exportBtn").addEventListener("click", () => {
-  const data = { app:"gym-plan", version:2, exported:new Date().toISOString(), logs, ov, hist, done:state };
-  const json = JSON.stringify(data, null, 1);
   try {
-    const url = URL.createObjectURL(new Blob([json], { type:"application/json" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = "gym-backup-" + todayStr() + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    say("اتصدّر الملف. لو ما نزلش، شوف مجلد التنزيلات أو الملفات.");
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backupData(), null, 1)], { type:"application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = "gym-backup-" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    store(K.bk, todayStr()); renderBanner(); say("اتصدّر الملف. لو ما لقيتوش، شوف تطبيق الملفات.");
   } catch(err){ say("فشل التصدير: " + err.message); }
+});
+$("#copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify(backupData())); store(K.bk, todayStr()); renderBanner(); say("اتنسخت البيانات كنص. الصقها في ملاحظات أو رسالة لنفسك."); }
+  catch(err){ say("المتصفح منع النسخ. استخدم التصدير."); }
 });
 $("#importBtn").addEventListener("click", () => $("#importFile").click());
 $("#importFile").addEventListener("change", e => {
@@ -509,45 +645,56 @@ $("#importFile").addEventListener("change", e => {
     try {
       const d = JSON.parse(r.result);
       if (d.app !== "gym-plan") throw new Error("الملف مش نسخة احتياطية من الموقع ده");
-      // دمج: الاستيراد بيستبدل البيانات الحالية
       logs = d.logs || {}; ov = d.ov || {}; hist = d.hist || {};
       if (d.done && d.done.date === todayStr()) state = d.done;
-      store(K.logs, logs); store(K.ov, ov); store(K.hist, hist); saveDone();
-      render(); renderProgress(); say("تم الاستيراد بنجاح ✓");
+      saveLogs(); store(K.ov, ov); store(K.hist, hist); saveDone();
+      render(); renderProgress(); say("تم الاستيراد ✓ (استبدل البيانات الحالية)");
     } catch(err){ say("فشل الاستيراد: " + err.message); }
   };
   r.readAsText(f); e.target.value = "";
 });
 
-/* ===================== الوضع الفاتح/الغامق + إبقاء الشاشة ===================== */
+function renderBanner(){
+  const has = Object.keys(logs).length > 0;
+  const last = load(K.bk, null);
+  const old = !last || daysBetween(last, todayStr()) >= 7;
+  const dismissed = load(K.bkx, "") === todayStr();
+  $("#bk").innerHTML = (has && old && !dismissed)
+    ? '<div class="banner"><span>خد نسخة احتياطية من أوزانك عشان ما تضيعش لو اتمسح المتصفح.</span><button type="button" id="bkGo">نسخ احتياطي</button><button class="x" type="button" id="bkX" aria-label="إخفاء">×</button></div>' : "";
+}
+document.addEventListener("click", e => {
+  if (e.target.id === "bkGo") showView("set");
+  if (e.target.id === "bkX"){ store(K.bkx, todayStr()); renderBanner(); }
+});
+
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme", t);
-  $("#themeMeta").setAttribute("content", t === "light" ? "#f3f5f8" : "#12151a");
+  $("#themeMeta").setAttribute("content", t === "light" ? "#f4f5f7" : "#0e1013");
+  $("#thDark").classList.toggle("on", t !== "light"); $("#thLight").classList.toggle("on", t === "light");
 }
 applyTheme(load(K.theme, "dark"));
-$("#themeBtn").addEventListener("click", () => {
-  const t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-  applyTheme(t); store(K.theme, t);
-});
+$("#thDark").addEventListener("click", () => { applyTheme("dark"); store(K.theme, "dark"); });
+$("#thLight").addEventListener("click", () => { applyTheme("light"); store(K.theme, "light"); });
 
 let wakeLock = null, wakeOn = load(K.wake, false);
 async function setWake(on){
   wakeOn = on; store(K.wake, on);
   try {
-    if (on && "wakeLock" in navigator){ wakeLock = await navigator.wakeLock.request("screen"); }
+    if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
     else if (wakeLock){ await wakeLock.release(); wakeLock = null; }
   } catch(e){}
-  $("#wakeBtn").textContent = on ? "الشاشة شغالة ✓ (اضغط للإيقاف)" : "إبقاء الشاشة شغالة";
-  if (on && !("wakeLock" in navigator)) say("المتصفح ده مش بيدعم إبقاء الشاشة.");
+  $("#wakeBtn").textContent = on ? "الشاشة شغالة ✓ (اضغط للإيقاف)" : "إبقاء الشاشة شغالة أثناء التمرين";
 }
 $("#wakeBtn").addEventListener("click", () => setWake(!wakeOn));
 document.addEventListener("visibilitychange", () => { if (wakeOn && document.visibilityState === "visible") setWake(true); });
 
 /* ===================== تشغيل ===================== */
-$("#today").textContent = new Date().toLocaleDateString("ar-EG", { weekday:"long", day:"numeric", month:"long" });
 $("#notes").innerHTML = NOTES.map(n => esc(n)).join("<br><br>");
-buildTabs(); render(); renderProgress();
-if (wakeOn) setWake(true); else $("#wakeBtn").textContent = "إبقاء الشاشة شغالة";
+renderRest(); render(); renderProgress();
+setWake(wakeOn);
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
 </script>
 </body>
 </html>
