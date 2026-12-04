@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12151a">
+<meta name="theme-color" content="#12151a" id="themeMeta">
 <title>برنامج الجيم</title>
 <style>
 :root{
   --bg:#12151a; --card:#1b2028; --card2:#232a34; --line:#2c3541;
-  --text:#eceff4; --muted:#98a3b3; --accent:#e8b923; --ok:#4cc38a; --warn:#f0a35e;
+  --text:#eceff4; --muted:#98a3b3; --accent:#e8b923; --accentText:#1a1500; --ok:#4cc38a; --okText:#0b2a1b; --warn:#f0a35e;
+}
+:root[data-theme="light"]{
+  --bg:#f3f5f8; --card:#ffffff; --card2:#eaeef3; --line:#d5dbe3;
+  --text:#1b222c; --muted:#5d6a7b; --accent:#b98a00; --accentText:#ffffff; --ok:#1f9d63; --okText:#ffffff; --warn:#c2631a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   background:var(--bg);color:var(--text);
   font-family:"Cairo","Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;
-  font-size:17px;line-height:1.6;padding:0 14px 60px;max-width:640px;margin:0 auto;
+  font-size:17px;line-height:1.6;padding:0 14px 120px;max-width:640px;margin:0 auto;
 }
 header{padding:20px 2px 8px}
 h1{margin:0;font-size:24px}
@@ -32,8 +36,8 @@ h1{margin:0;font-size:24px}
   color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;
 }
 .tab small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.tab.active{background:var(--accent);color:#1a1500;border-color:var(--accent)}
-.tab.active small{color:#3d3200}
+.tab.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+.tab.active small{color:var(--accentText);opacity:.8}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
 .progress{flex:1;height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
 .progress i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
@@ -42,19 +46,20 @@ h1{margin:0;font-size:24px}
   display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);
   border-radius:16px;padding:14px;margin:10px 0;
 }
-.card.done{opacity:.55}
+.card.done{opacity:.6}
 .card.done .name{text-decoration:line-through}
 .check{
   flex:0 0 52px;min-height:52px;align-self:flex-start;border-radius:14px;border:2px solid var(--line);
   background:var(--card2);color:transparent;font-size:28px;font-weight:700;cursor:pointer;font-family:inherit;
 }
-.card.done .check{background:var(--ok);border-color:var(--ok);color:#0b2a1b}
+.card.done .check{background:var(--ok);border-color:var(--ok);color:var(--okText)}
 .body{flex:1;min-width:0}
 .name{font-size:18px;font-weight:700;direction:ltr;text-align:right;unicode-bidi:plaintext}
 .daytag{font-size:12px;color:var(--accent);margin-bottom:2px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 .chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
 .chip.warn{border-color:var(--warn);color:var(--warn)}
+.chip.btn{cursor:pointer;color:var(--accent);border-color:var(--accent);background:transparent;font:inherit;font-size:14px;min-height:34px}
 .note{font-size:13px;color:var(--warn);margin:4px 0 6px}
 .vid{
   display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;width:100%;
@@ -64,14 +69,45 @@ h1{margin:0;font-size:24px}
 .vid.app{margin-top:8px;color:var(--text);border-color:var(--line)}
 .vid.off{color:var(--muted);border-color:var(--line);cursor:default}
 .btn{
-  min-height:50px;width:100%;margin-top:14px;font:inherit;font-weight:700;color:var(--text);
-  background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;
+  min-height:50px;width:100%;margin-top:10px;font:inherit;font-weight:700;color:var(--text);
+  background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;padding:0 12px;
 }
-.rest{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--muted);text-align:center;margin:10px 0}
+.btn.accent{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+.row2{display:flex;gap:8px}
+.row2 .btn{margin-top:10px}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;padding:4px 14px}
+details.log{background:var(--card2);margin:8px 0}
 summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 details p{margin:6px 0 12px;color:var(--muted);font-size:15px}
 .empty{text-align:center;color:var(--muted);padding:30px 0}
+.last{font-size:13px;color:var(--muted);margin:0 0 8px;direction:ltr;text-align:right;unicode-bidi:plaintext}
+.setrow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.setrow b{flex:0 0 26px;text-align:center;color:var(--muted)}
+.win{
+  flex:1;min-width:0;min-height:48px;padding:6px 10px;font:inherit;font-size:17px;text-align:center;
+  color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;outline:none;
+}
+.win:focus{border-color:var(--accent)}
+.lbl{font-size:12px;color:var(--muted);margin:2px 0}
+.rest{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.rest button{flex:1;min-width:70px}
+.editbox{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}
+.editbox label{flex:1;min-width:90px;font-size:13px;color:var(--muted)}
+.editbox .win{width:100%;margin-top:2px}
+#timer{
+  position:fixed;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;gap:10px;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--accent);z-index:10;
+}
+#timer.on{display:flex}
+#timer.end{background:var(--accent);color:var(--accentText)}
+#tt{font-size:30px;font-weight:700;min-width:96px;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+#timer button{min-height:46px;padding:0 16px;font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer}
+.hist{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stats{display:flex;gap:8px;margin:8px 0}
+.stat{flex:1;background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+.msg{font-size:14px;color:var(--ok);min-height:22px}
 </style>
 </head>
 <body>
@@ -90,10 +126,37 @@ details p{margin:6px 0 12px;color:var(--muted);font-size:15px}
 <main id="list"></main>
 <button class="btn" id="reset" type="button">تصفير علامات اليوم</button>
 
+<details id="progressBox">
+  <summary>📈 سجل التقدم</summary>
+  <div id="progressBody"></div>
+</details>
+
+<details>
+  <summary>⚙️ الإعدادات والنسخ الاحتياطي</summary>
+  <div class="row2">
+    <button class="btn" id="themeBtn" type="button">☀️ / 🌙 تغيير الوضع</button>
+    <button class="btn" id="wakeBtn" type="button">إبقاء الشاشة شغالة</button>
+  </div>
+  <div class="row2">
+    <button class="btn" id="exportBtn" type="button">⬇ تصدير البيانات</button>
+    <button class="btn" id="importBtn" type="button">⬆ استيراد البيانات</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="msg" id="msg"></div>
+  <p>التصدير بينزل ملف فيه كل أوزانك وسجلك وتعديلاتك. احتفظ بيه، ولو مسحت بيانات المتصفح استورده تاني.</p>
+</details>
+
 <details>
   <summary>ملاحظات من الـPDF</summary>
   <p id="notes"></p>
 </details>
+
+<div id="timer" role="timer" aria-live="off">
+  <button id="tMinus" type="button">-30</button>
+  <div id="tt">0:00</div>
+  <button id="tPlus" type="button">+30</button>
+  <button id="tStop" type="button">إيقاف</button>
+</div>
 
 <script>
 /* =====================================================================
@@ -167,32 +230,103 @@ const NOTES = [
 ];
 /* ============================ نهاية البيانات ============================ */
 
-const KEY = "gym_done_v1";
+/* ===================== التخزين ===================== */
+const K = { done:"gym_done_v1", logs:"gym_logs_v2", ov:"gym_override_v2", hist:"gym_hist_v2", theme:"gym_theme_v2", wake:"gym_wake_v2" };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const todayStr = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch(e){ return def; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const exId = (day, ex) => day.id + "|" + ex.name;
 
-let state = { date: todayStr(), done: {} };
-try {
-  const s = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (s && s.date === todayStr() && s.done) state = s;
-} catch(e) {}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+let state = load(K.done, null);
+if (!state || state.date !== todayStr() || !state.done) state = { date: todayStr(), done: {} };
+let logs = load(K.logs, {});   // { id: [ {date, sets:[{w,r}]} ] }
+let ov   = load(K.ov, {});     // { id: {wu, sets} }
+let hist = load(K.hist, {});   // { "YYYY-MM-DD": عدد التمارين المنجزة }
+const saveDone = () => store(K.done, state);
 
-let current = 0;
-let query = "";
+/* ===================== مساعدات ===================== */
+function eff(day, ex){
+  const o = ov[exId(day, ex)] || {};
+  return {
+    wu:   o.wu   !== undefined ? o.wu   : ex.wu,
+    sets: o.sets !== undefined ? o.sets : ex.sets
+  };
+}
+function todayEntry(id, create){
+  const arr = logs[id] || (create ? (logs[id] = []) : []);
+  let e = arr.find(x => x.date === todayStr());
+  if (!e && create){ e = { date: todayStr(), sets: [] }; arr.push(e); }
+  return e;
+}
+function lastEntry(id){
+  const arr = (logs[id] || []).filter(x => x.date !== todayStr() && x.sets.some(s => s.w || s.r));
+  return arr.length ? arr[arr.length - 1] : null;
+}
+function updateHist(){
+  const n = Object.keys(state.done).length;
+  if (n > 0) hist[state.date] = n; else delete hist[state.date];
+  store(K.hist, hist);
+}
 
-function chips(ex){
+/* ===================== العرض ===================== */
+let current = 0, query = "";
+const openLogs = new Set();
+const openEdits = new Set();
+
+function chips(day, ex){
+  const e = eff(day, ex), id = exId(day, ex);
   let h = "";
-  if (ex.sets == null) {
+  if (e.sets == null) {
     h += '<span class="chip warn">السيتات: غير واضح' + (ex.seen != null ? ' (الظاهر: ' + esc(ex.seen) + ')' : '') + '</span>';
   } else {
-    if (ex.wu != null) h += '<span class="chip">إحماء ' + esc(ex.wu) + '</span>';
-    h += '<span class="chip">أساسي ' + esc(ex.sets) + '</span>';
+    if (e.wu != null) h += '<span class="chip">إحماء ' + esc(e.wu) + '</span>';
+    h += '<span class="chip">أساسي ' + esc(e.sets) + '</span>';
   }
   h += '<span class="chip">' + esc(ex.reps) + ' تكرار</span>';
+  h += '<button class="chip btn edit" type="button" data-id="' + esc(id) + '">✎ تعديل</button>';
   return h;
+}
+
+function editBox(day, ex){
+  const id = exId(day, ex), e = eff(day, ex);
+  if (!openEdits.has(id)) return "";
+  return '<div class="editbox">' +
+    '<label>سيتات الإحماء<input class="win" id="ew-' + esc(id) + '" type="number" inputmode="numeric" min="0" value="' + (e.wu == null ? "" : esc(e.wu)) + '"></label>' +
+    '<label>السيتات الأساسية<input class="win" id="es-' + esc(id) + '" type="number" inputmode="numeric" min="0" value="' + (e.sets == null ? "" : esc(e.sets)) + '"></label>' +
+    '<button class="btn accent saveedit" type="button" data-id="' + esc(id) + '" style="margin-top:0">حفظ</button>' +
+    '<button class="btn clearedit" type="button" data-id="' + esc(id) + '" style="margin-top:0">رجوع للأصل</button>' +
+    '</div>';
+}
+
+function logBox(day, ex){
+  const id = exId(day, ex), e = eff(day, ex);
+  const te = todayEntry(id, false);
+  const last = lastEntry(id);
+  const n = Math.max(te ? te.sets.length : 0, e.sets != null ? e.sets : 2, 1);
+  let rows = "";
+  for (let i = 0; i < n; i++){
+    const cur = te && te.sets[i] || {};
+    const ls = last && last.sets[i] || {};
+    rows += '<div class="setrow"><b>' + (i+1) + '</b>' +
+      '<input class="win" type="text" inputmode="decimal" placeholder="' + esc(ls.w || "وزن") + '" value="' + esc(cur.w || "") + '" data-id="' + esc(id) + '" data-i="' + i + '" data-k="w" aria-label="الوزن">' +
+      '<input class="win" type="text" inputmode="numeric" placeholder="' + esc(ls.r || "تكرار") + '" value="' + esc(cur.r || "") + '" data-id="' + esc(id) + '" data-i="' + i + '" data-k="r" aria-label="التكرارات">' +
+      '</div>';
+  }
+  const lastTxt = last
+    ? 'آخر مرة (' + last.date + '): ' + last.sets.filter(s => s.w || s.r).map(s => (s.w || "?") + "×" + (s.r || "?")).join(" | ")
+    : 'مفيش تسجيل سابق';
+  return '<details class="log" data-id="' + esc(id) + '"' + (openLogs.has(id) ? " open" : "") + '>' +
+    '<summary>📝 تسجيل الأوزان</summary>' +
+    '<div class="last">' + esc(lastTxt) + '</div>' +
+    '<div class="lbl">الوزن ‎|‎ التكرارات</div>' + rows +
+    '<div class="row2"><button class="btn addset" type="button" data-id="' + esc(id) + '">+ سيت</button></div>' +
+    '<div class="rest">' +
+      '<button class="btn tbtn" type="button" data-s="90">⏱ 1:30</button>' +
+      '<button class="btn tbtn" type="button" data-s="120">⏱ 2:00</button>' +
+      '<button class="btn tbtn" type="button" data-s="180">⏱ 3:00</button>' +
+    '</div></details>';
 }
 
 function card(day, ex, showDay){
@@ -207,8 +341,10 @@ function card(day, ex, showDay){
     '<div class="body">' +
       (showDay ? '<div class="daytag">' + esc(day.label) + '</div>' : '') +
       '<div class="name">' + esc(ex.name) + '</div>' +
-      '<div class="chips">' + chips(ex) + '</div>' +
+      '<div class="chips">' + chips(day, ex) + '</div>' +
+      editBox(day, ex) +
       (ex.note ? '<div class="note">' + esc(ex.note) + '</div>' : '') +
+      logBox(day, ex) +
       vid +
     '</div></div>';
 }
@@ -228,9 +364,8 @@ function render(){
     d.exercises.forEach(ex => { html += card(d, ex, false); total++; if (state.done[exId(d, ex)]) doneN++; });
   }
   $("#list").innerHTML = html;
-  const dayTotal = q ? total : total;
-  $("#pbar").style.width = (dayTotal ? doneN / dayTotal * 100 : 0) + "%";
-  $("#pcount").textContent = doneN + " / " + dayTotal + (q ? " (كل الأيام)" : "");
+  $("#pbar").style.width = (total ? doneN / total * 100 : 0) + "%";
+  $("#pcount").textContent = doneN + " / " + total + (q ? " (كل الأيام)" : "");
   document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === current && !q));
 }
 
@@ -240,22 +375,179 @@ function buildTabs(){
   ).join("");
 }
 
+/* ===================== الأحداث ===================== */
 $("#tabs").addEventListener("click", e => {
   const b = e.target.closest(".tab"); if (!b) return;
   current = +b.dataset.i; query = ""; $("#q").value = ""; render();
 });
-$("#list").addEventListener("click", e => {
-  const b = e.target.closest(".check"); if (!b) return;
-  const id = b.dataset.id;
-  if (state.done[id]) delete state.done[id]; else state.done[id] = true;
-  save(); render();
-});
-$("#q").addEventListener("input", e => { query = e.target.value; render(); });
-$("#reset").addEventListener("click", () => { state = { date: todayStr(), done: {} }; save(); render(); });
 
+$("#list").addEventListener("click", e => {
+  const t = e.target;
+  let b;
+  if ((b = t.closest(".check"))) {
+    const id = b.dataset.id;
+    if (state.done[id]) delete state.done[id]; else state.done[id] = true;
+    saveDone(); updateHist(); render(); renderProgress(); return;
+  }
+  if ((b = t.closest(".edit"))) {
+    const id = b.dataset.id;
+    if (openEdits.has(id)) openEdits.delete(id); else openEdits.add(id);
+    render(); return;
+  }
+  if ((b = t.closest(".saveedit"))) {
+    const id = b.dataset.id;
+    const w = document.getElementById("ew-" + id).value.trim();
+    const s = document.getElementById("es-" + id).value.trim();
+    ov[id] = { wu: w === "" ? null : Math.max(0, parseInt(w, 10)), sets: s === "" ? null : Math.max(0, parseInt(s, 10)) };
+    store(K.ov, ov); openEdits.delete(id); render(); return;
+  }
+  if ((b = t.closest(".clearedit"))) {
+    const id = b.dataset.id; delete ov[id]; store(K.ov, ov); openEdits.delete(id); render(); return;
+  }
+  if ((b = t.closest(".addset"))) {
+    const id = b.dataset.id, te = todayEntry(id, true);
+    const day = DAYS.find(d => id.startsWith(d.id + "|")), ex = day && day.exercises.find(x => exId(day, x) === id);
+    const base = Math.max(te.sets.length, ex ? (eff(day, ex).sets || 2) : 2);
+    while (te.sets.length < base + 1) te.sets.push({ w:"", r:"" });
+    store(K.logs, logs); openLogs.add(id); render(); return;
+  }
+  if ((b = t.closest(".tbtn"))) { startTimer(+b.dataset.s); return; }
+});
+
+$("#list").addEventListener("input", e => {
+  const t = e.target;
+  if (!t.classList.contains("win") || !t.dataset.id || t.dataset.k == null) return;
+  const te = todayEntry(t.dataset.id, true), i = +t.dataset.i;
+  while (te.sets.length <= i) te.sets.push({ w:"", r:"" });
+  te.sets[i][t.dataset.k] = t.value.trim();
+  store(K.logs, logs);
+});
+
+$("#list").addEventListener("toggle", e => {
+  const d = e.target;
+  if (!d.classList || !d.classList.contains("log")) return;
+  if (d.open) openLogs.add(d.dataset.id); else openLogs.delete(d.dataset.id);
+}, true);
+
+$("#q").addEventListener("input", e => { query = e.target.value; render(); });
+$("#reset").addEventListener("click", () => {
+  state = { date: todayStr(), done: {} }; saveDone(); updateHist(); render(); renderProgress();
+});
+
+/* ===================== تايمر الراحة ===================== */
+let endAt = 0, tick = null, ac = null, ended = false;
+function beep(){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.25;
+    o.start(); o.stop(ac.currentTime + 0.5);
+  } catch(e){}
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e){}
+}
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+function drawTimer(){
+  const left = (endAt - Date.now()) / 1000;
+  $("#tt").textContent = fmt(left);
+  if (left <= 0 && !ended){ ended = true; $("#timer").classList.add("end"); $("#tt").textContent = "خلصت ✓"; beep(); }
+}
+function startTimer(sec){
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch(e){}
+  endAt = Date.now() + sec * 1000; ended = false;
+  $("#timer").classList.remove("end"); $("#timer").classList.add("on");
+  clearInterval(tick); tick = setInterval(drawTimer, 250); drawTimer();
+}
+function stopTimer(){ clearInterval(tick); endAt = 0; $("#timer").classList.remove("on","end"); }
+$("#tStop").addEventListener("click", stopTimer);
+$("#tPlus").addEventListener("click", () => { if (!endAt) return; endAt += 30000; ended = false; $("#timer").classList.remove("end"); drawTimer(); });
+$("#tMinus").addEventListener("click", () => { if (!endAt) return; endAt -= 30000; drawTimer(); });
+document.addEventListener("visibilitychange", () => { if (endAt) drawTimer(); });
+
+/* ===================== سجل التقدم ===================== */
+function daysBetween(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+function renderProgress(){
+  const dates = Object.keys(hist).sort();
+  const total = dates.length;
+  // أيام متتالية: بنتجاهل يوم راحة واحد بين يومين تمرين (الفرق ≤ 2 يوم)
+  let streak = 0;
+  if (total){
+    const last = dates[total - 1];
+    if (daysBetween(last, todayStr()) <= 2){
+      streak = 1;
+      for (let i = total - 1; i > 0; i--){
+        if (daysBetween(dates[i-1], dates[i]) <= 2) streak++; else break;
+      }
+    }
+  }
+  const rows = dates.slice(-14).reverse().map(d =>
+    '<div class="hist"><span>' + esc(d) + '</span><span>' + esc(hist[d]) + ' تمرين</span></div>').join("");
+  $("#progressBody").innerHTML =
+    '<div class="stats"><div class="stat"><b>' + total + '</b><span>أيام تمرين</span></div>' +
+    '<div class="stat"><b>' + streak + '</b><span>متتالية (مع تجاهل يوم راحة)</span></div></div>' +
+    (rows || '<p>لسه مفيش تمارين متسجلة. علّم تمرين بعلامة ✓ وهيظهر هنا.</p>');
+}
+
+/* ===================== نسخ احتياطي ===================== */
+const say = t => { $("#msg").textContent = t; };
+$("#exportBtn").addEventListener("click", () => {
+  const data = { app:"gym-plan", version:2, exported:new Date().toISOString(), logs, ov, hist, done:state };
+  const json = JSON.stringify(data, null, 1);
+  try {
+    const url = URL.createObjectURL(new Blob([json], { type:"application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "gym-backup-" + todayStr() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    say("اتصدّر الملف. لو ما نزلش، شوف مجلد التنزيلات أو الملفات.");
+  } catch(err){ say("فشل التصدير: " + err.message); }
+});
+$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.app !== "gym-plan") throw new Error("الملف مش نسخة احتياطية من الموقع ده");
+      // دمج: الاستيراد بيستبدل البيانات الحالية
+      logs = d.logs || {}; ov = d.ov || {}; hist = d.hist || {};
+      if (d.done && d.done.date === todayStr()) state = d.done;
+      store(K.logs, logs); store(K.ov, ov); store(K.hist, hist); saveDone();
+      render(); renderProgress(); say("تم الاستيراد بنجاح ✓");
+    } catch(err){ say("فشل الاستيراد: " + err.message); }
+  };
+  r.readAsText(f); e.target.value = "";
+});
+
+/* ===================== الوضع الفاتح/الغامق + إبقاء الشاشة ===================== */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("#themeMeta").setAttribute("content", t === "light" ? "#f3f5f8" : "#12151a");
+}
+applyTheme(load(K.theme, "dark"));
+$("#themeBtn").addEventListener("click", () => {
+  const t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  applyTheme(t); store(K.theme, t);
+});
+
+let wakeLock = null, wakeOn = load(K.wake, false);
+async function setWake(on){
+  wakeOn = on; store(K.wake, on);
+  try {
+    if (on && "wakeLock" in navigator){ wakeLock = await navigator.wakeLock.request("screen"); }
+    else if (wakeLock){ await wakeLock.release(); wakeLock = null; }
+  } catch(e){}
+  $("#wakeBtn").textContent = on ? "الشاشة شغالة ✓ (اضغط للإيقاف)" : "إبقاء الشاشة شغالة";
+  if (on && !("wakeLock" in navigator)) say("المتصفح ده مش بيدعم إبقاء الشاشة.");
+}
+$("#wakeBtn").addEventListener("click", () => setWake(!wakeOn));
+document.addEventListener("visibilitychange", () => { if (wakeOn && document.visibilityState === "visible") setWake(true); });
+
+/* ===================== تشغيل ===================== */
 $("#today").textContent = new Date().toLocaleDateString("ar-EG", { weekday:"long", day:"numeric", month:"long" });
 $("#notes").innerHTML = NOTES.map(n => esc(n)).join("<br><br>");
-buildTabs(); render();
+buildTabs(); render(); renderProgress();
+if (wakeOn) setWake(true); else $("#wakeBtn").textContent = "إبقاء الشاشة شغالة";
 </script>
 </body>
 </html>
