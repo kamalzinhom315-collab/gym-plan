@@ -178,6 +178,24 @@ nav.bottom button.on{color:var(--gold)}
 .sItem{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
 .sItem .n{direction:ltr;unicode-bidi:plaintext;font-weight:600}
 .sItem .v{color:var(--muted);font-size:13px;white-space:nowrap}
+.srow.wu{margin:6px 0}
+.srow.wu .sn{font-size:11px}
+.srow.wu .step{background:transparent;height:46px}
+.srow.wu .ok{height:46px;width:52px}
+.rir{display:flex;align-items:center;gap:6px;margin:-2px 0 6px;padding-inline-start:34px;font-size:12px;color:var(--muted)}
+.rir button{min-width:36px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--raised);font-weight:700;font-size:13px}
+.rir button.on{background:var(--gold);color:var(--goldInk);border-color:var(--gold)}
+.notein{width:100%;margin-top:10px;text-align:start;font-size:14.5px;font-weight:400;min-height:44px}
+.planbtn{width:100%;min-height:50px;border-radius:14px;border:1px dashed var(--gold);background:transparent;color:var(--gold);font-weight:700;margin-bottom:10px;padding:0 12px}
+.planchip{background:var(--goldSoft);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.planchip.rest{background:var(--surface);border-color:var(--line);color:var(--muted)}
+.planchip button{margin-inline-start:auto;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--gold);color:var(--goldInk);font-weight:800}
+.bform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bform label{font-size:12.5px;color:var(--muted)}
+.bform input{width:100%;min-height:48px;margin-top:2px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);text-align:center;font:inherit;font-size:17px;font-weight:700}
+.bform input:focus{border-color:var(--gold);outline:none}
+.plates{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.plate{min-width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--gold);font-weight:800;font-size:15px;background:var(--raised)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -198,6 +216,7 @@ nav.bottom button.on{color:var(--gold)}
       <div class="heroStats"><span><b id="stSets">0</b>سيت</span><span><b id="stVol">0</b>كجم</span></div>
     </div>
   </div>
+  <div id="plan"></div>
   <div class="days" id="days"></div>
   <div class="tools"><input class="search" id="q" type="search" placeholder="ابحث عن تمرين بالاسم" autocomplete="off" enterkeyhint="search"></div>
   <div id="list"></div>
@@ -219,12 +238,35 @@ nav.bottom button.on{color:var(--gold)}
   <div class="panel"><h3>آخر أوزانك</h3><div id="pRecs"></div></div>
 </section>
 
+<!-- ============ الجسم ============ -->
+<section id="v-body" class="view">
+  <h2 style="margin:8px 2px 4px">الجسم</h2>
+  <div class="panel"><h3>تسجيل النهارده</h3>
+    <div class="bform" id="bForm"></div>
+    <button class="btn gold" id="bSave" type="button" style="width:100%;margin-top:10px;flex:none">حفظ</button>
+  </div>
+  <div class="panel"><h3>وزن الجسم (كجم)</h3><div class="wkSum" id="bSum"></div><div class="bars" id="bBars"></div></div>
+  <div class="panel"><h3>آخر التسجيلات</h3><div id="bList"></div></div>
+</section>
+
 <!-- ============ الإعدادات ============ -->
 <section id="v-set" class="view">
   <h2 style="margin:8px 2px 4px">الإعدادات</h2>
   <div class="panel"><h3>مدة الراحة بعد كل سيت</h3>
     <div class="seg" id="restSeg"></div>
     <p class="muted" style="font-size:13px;margin:8px 0 0">بتشتغل تلقائيًا لما تضغط ✓ على السيت.</p>
+  </div>
+  <div class="panel"><h3>جدول الأسبوع</h3>
+    <div class="muted" style="font-size:14px;margin-bottom:6px">اختار النهارده في أي يوم من دورتك، والموقع يحسب الأيام الجاية ويفتح على تمرين اليوم تلقائيًا. الترتيب من الـPDF: يوم 1، 2، 3، راحة، 4، 5، راحة.</div>
+    <select id="schedSel" class="search" style="width:100%" aria-label="النهارده يوم كام في جدولك"></select>
+    <button class="btn gold" id="schedSave" type="button" style="width:100%;margin-top:8px;flex:none">حفظ الجدول</button>
+    <div class="msg" id="schedMsg"></div>
+  </div>
+  <div class="panel"><h3>فيديوهاتي</h3>
+    <input class="search" id="plistIn" dir="ltr" style="width:100%" placeholder="رابط قايمتك في يوتيوب (اختياري)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="رابط قايمة يوتيوب">
+    <button class="btn" id="plistSave" type="button" style="width:100%;margin-top:8px;flex:none">حفظ</button>
+    <div class="msg" id="plistMsg"></div>
+    <p class="muted" style="font-size:13px;margin:4px 0 0">لو نزّلت الفيديوهات في بلاي ليست خاصة بيك، حط لينكها هنا وهيظهر زرار "قايمتي" في كل تمرين يفتحها في التطبيق.</p>
   </div>
   <div class="panel"><h3>المظهر</h3>
     <div class="seg"><button id="thDark" type="button">غامق</button><button id="thLight" type="button">فاتح</button></div>
@@ -238,10 +280,15 @@ nav.bottom button.on{color:var(--gold)}
     <p class="muted" style="font-size:13px;margin:4px 0 0">بتحفظ أوزانك وسجلك على السحابة. التسجيل أوفلاين زي ما هو، والمزامنة بتحصل لما النت يرجع. استخدم نفس الكود في أي موبايل تاني عشان تشوف نفس البيانات. الكود هو الحماية الوحيدة، فاحفظه في مكان آمن ومتشاركوش، ولو ضاع مش هتقدر ترجّع بياناتك من السحابة.</p>
   </div>
   <div class="panel"><h3>النسخ الاحتياطي</h3>
-    <div class="row" style="margin-top:0"><button class="btn gold" id="exportBtn" type="button">تصدير</button><button class="btn" id="copyBtn" type="button">نسخ كنص</button><button class="btn" id="importBtn" type="button">استيراد</button></div>
+    <div class="row" style="margin-top:0"><button class="btn gold" id="exportBtn" type="button">تصدير</button><button class="btn" id="copyBtn" type="button">نسخ كنص</button><button class="btn" id="importBtn" type="button">استيراد</button><button class="btn" id="csvBtn" type="button">CSV</button></div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     <div class="msg" id="msg"></div>
     <p class="muted" style="font-size:13px;margin:4px 0 0">أوزانك محفوظة في المتصفح بس. النسخة اللي على الهوم اسكرين ليها تخزين مستقل عن Safari، فأي حاجة سجلتها في Safari مش هتظهر فيها. صدّر ملف كل أسبوع، وعشان تنقل بياناتك استوردها في النسخة الجديدة.</p>
+  </div>
+  <div class="panel"><h3>سجل الأخطاء</h3>
+    <div class="muted" id="errCount" style="font-size:14px"></div>
+    <pre id="errBox" dir="ltr" style="white-space:pre-wrap;font-size:11.5px;color:var(--muted);max-height:140px;overflow:auto;margin:6px 0"></pre>
+    <button class="btn" id="errCopy" type="button" style="width:100%;flex:none">نسخ السجل</button>
   </div>
   <div class="panel"><h3>دليل سريع (من الـPDF)</h3>
     <details><summary>سيتات الإحماء (W.U)</summary><p>وزن خفيف يجهّز جسمك، ومش محسوب في حجم الأسبوع. اعملها ببطء وبنفس عدد تكرارات التمرين الأساسي.</p></details>
@@ -268,6 +315,7 @@ nav.bottom button.on{color:var(--gold)}
 <nav class="bottom"><div>
   <button data-v="work" class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>تمارين</button>
   <button data-v="prog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>التقدم</button>
+  <button data-v="body" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M5 9h14M12 9v6M8 21l4-6 4 6"/></svg>الجسم</button>
   <button data-v="set" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>الإعدادات</button>
 </div></nav>
 
@@ -345,14 +393,14 @@ const NOTES = [
 
 /* ===================== التخزين ===================== */
 const K = { done:"gym_done_v1", logs:"gym_logs_v2", ov:"gym_override_v2", hist:"gym_hist_v2", theme:"gym_theme_v2", wake:"gym_wake_v2",
-            rest:"gym_rest_v3", histu:"gym_histu_v3", code:"gym_synccode_v3", last:"gym_lastsync_v3", day:"gym_day_v3", bk:"gym_lastbackup_v3", bkx:"gym_bkdismiss_v3" };
+            rest:"gym_rest_v3", body:"gym_body_v4", anchor:"gym_anchor_v4", bar:"gym_bar_v4", plist:"gym_plist_v4", errs:"gym_errs_v4", histu:"gym_histu_v3", code:"gym_synccode_v3", last:"gym_lastsync_v3", day:"gym_day_v3", bk:"gym_lastbackup_v3", bkx:"gym_bkdismiss_v3" };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2, "0");
 const dstr = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
 const todayStr = () => dstr(new Date());
 const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch(e){ return def; } };
-const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} if (!applying && (k === K.logs || k === K.ov || k === K.hist)) queueSync(); };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} if (!applying && (k === K.logs || k === K.ov || k === K.hist || k === K.body)) queueSync(); };
 const exId = (day, ex) => day.id + "|" + ex.name;
 const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : 0; };
 const fmtN = n => (Math.round(n * 100) / 100).toString();
@@ -360,13 +408,20 @@ const fmtN = n => (Math.round(n * 100) / 100).toString();
 let state = load(K.done, null);
 if (!state || state.date !== todayStr() || !state.done) state = { date: todayStr(), done: {} };
 const isDone = s => !!s && (s.d === true || (s.d === undefined && !!(s.w || s.r)));
+const isObj = x => !!x && typeof x === "object";
+const cleanSet = x => Object.assign({}, x, { w:String(x.w == null ? "" : x.w), r:String(x.r == null ? "" : x.r) });
 function cleanLogs(o){
   const out = {};
   if (!o || typeof o !== "object" || Array.isArray(o)) return out;
   for (const id in o){
     const arr = o[id]; if (!Array.isArray(arr)) continue;
     const good = arr.filter(e => e && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.sets))
-      .map(e => Object.assign({}, e, { sets: e.sets.filter(x => x && typeof x === "object").map(x => Object.assign({}, x, { w:String(x.w == null ? "" : x.w), r:String(x.r == null ? "" : x.r) })) }));
+      .map(e => {
+        const o = Object.assign({}, e, { sets: e.sets.filter(isObj).map(cleanSet) });
+        if (Array.isArray(e.wu)) o.wu = e.wu.filter(isObj).map(cleanSet); else delete o.wu;
+        if (e.note != null) o.note = String(e.note).slice(0, 300);
+        return o;
+      });
     if (good.length) out[id] = good;
   }
   return out;
@@ -376,12 +431,35 @@ let logs = cleanLogs(load(K.logs, {}));    // { id: [ {date, sets:[{w,r,d,t,pr}]
 let ov   = cleanObj(load(K.ov, {}));      // تعديل السيتات { id:{wu,sets} }
 let hist = cleanObj(load(K.hist, {}));    // { تاريخ: عدد التمارين المنجزة }
 let histu = cleanObj(load(K.histu, {}));  // وقت آخر تعديل لكل تاريخ (للمزامنة)
+function cleanBody(o){
+  const out = {};
+  if (!o || typeof o !== "object" || Array.isArray(o)) return out;
+  for (const d in o){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !isObj(o[d])) continue;
+    const r = { u: +o[d].u || 0 };
+    ["bw", "chest", "waist", "arm", "thigh"].forEach(k => { if (o[d][k] != null && o[d][k] !== "") r[k] = String(o[d][k]).slice(0, 10); });
+    out[d] = r;
+  }
+  return out;
+}
+function mergeBody(a, b){ const out = Object.assign({}, a); for (const d in b){ if (!out[d] || (b[d].u || 0) > (out[d].u || 0)) out[d] = b[d]; } return out; }
+let bodyLog = cleanBody(load(K.body, {}));
+var plist = load(K.plist, "");
 let restSec = load(K.rest, 120);
 let current = Math.min(Math.max(load(K.day, 0), 0), DAYS.length - 1);
 let query = "";
 const openCards = new Set(), openEdits = new Set();
 const saveDone = () => store(K.done, state);
 const saveLogs = () => { const t = Date.now(), td = todayStr(); for (const id in logs) (logs[id] || []).forEach(e => { if (e.date === td) e.u = t; }); store(K.logs, logs); };
+
+const CYCLE = [0, 1, 2, null, 3, 4, null];   // ترتيب الأسبوع من الـPDF: يوم1، يوم2، يوم3، راحة، يوم4، يوم5، راحة
+/* سجل أخطاء بسيط يفيدك لو حصل خلل */
+var errLog = load(K.errs, []);
+function logErr(m){
+  try { errLog.push({ t:new Date().toISOString(), m:String(m).slice(0, 300) }); errLog = errLog.slice(-20); localStorage.setItem(K.errs, JSON.stringify(errLog)); } catch(e){}
+}
+window.addEventListener("error", e => logErr((e.message || "error") + " @" + (e.lineno || "")));
+window.addEventListener("unhandledrejection", e => logErr("promise: " + ((e.reason && e.reason.message) || e.reason)));
 
 /* ===================== منطق التسجيل ===================== */
 function eff(day, ex){
@@ -452,6 +530,17 @@ function ensureRows(id, upto, ex){
   while (te.sets.length <= upto){ const s = suggest(id, te.sets.length, ex); te.sets.push({ w:String(s.w), r:String(s.r), d:false }); }
   return te;
 }
+function suggestWu(id, ex){
+  const s = suggest(id, 0, ex);
+  const w = num(s.w) > 0 ? fmtN(Math.max(2.5, Math.round(num(s.w) * 0.5 / 2.5) * 2.5)) : "";
+  return { w, r:String(s.r || repRange(ex).lo || 10) };
+}
+function ensureAny(id, upto, ex, kind){
+  if (kind !== "wu") return ensureRows(id, upto, ex);
+  const te = todayEntry(id, true); te.wu = te.wu || [];
+  while (te.wu.length <= upto) te.wu.push(Object.assign(suggestWu(id, ex), { d:false }));
+  return te;
+}
 function exDone(id, day, ex){
   const te = todayEntry(id, false), n = rowCount(id, day, ex);
   return !!state.done[id] || (!!te && te.sets.length >= n && te.sets.slice(0, n).every(s => s.d));
@@ -470,13 +559,14 @@ function volumeOn(date){
 }
 
 /* ===================== العرض: التمارين ===================== */
-function rowHtml(id, i, ex, te){
-  const stored = te && te.sets[i];
-  const v = stored || Object.assign(suggest(id, i, ex), { d:false });
+function rowHtml(id, i, ex, te, kind){
+  kind = kind || "sets";
+  const arr = te && te[kind], stored = arr && arr[i];
+  const v = stored || Object.assign(kind === "wu" ? suggestWu(id, ex) : suggest(id, i, ex), { d:false });
   const sug = !stored;
-  const a = 'data-id="' + esc(id) + '" data-i="' + i + '"';
-  return '<div class="srow' + (v.d ? ' done' : '') + '" ' + a + '>' +
-    '<span class="sn">' + (v.pr ? '🏆' : (i+1)) + '</span>' +
+  const a = 'data-id="' + esc(id) + '" data-i="' + i + '"' + (kind === "wu" ? ' data-t="wu"' : '');
+  let h = '<div class="srow' + (v.d ? ' done' : '') + (kind === "wu" ? ' wu' : '') + '" ' + a + '>' +
+    '<span class="sn">' + (kind === "wu" ? 'إح' : (v.pr ? '🏆' : (i+1))) + '</span>' +
     '<div class="step"><button type="button" data-act="step" data-k="w" data-d="-1" aria-label="أنقص الوزن">−</button>' +
       '<input class="' + (sug ? 'sug ' : '') + 'num" inputmode="decimal" data-k="w" ' + a + ' value="' + esc(v.w) + '" placeholder="0" aria-label="الوزن بالكجم">' +
       '<button type="button" data-act="step" data-k="w" data-d="1" aria-label="زوّد الوزن">+</button></div>' +
@@ -484,6 +574,11 @@ function rowHtml(id, i, ex, te){
       '<input class="' + (sug ? 'sug ' : '') + 'num" inputmode="numeric" data-k="r" ' + a + ' value="' + esc(v.r) + '" placeholder="0" aria-label="التكرارات">' +
       '<button type="button" data-act="step" data-k="r" data-d="1" aria-label="زوّد التكرارات">+</button></div>' +
     '<button type="button" class="ok" data-act="ok" aria-label="تم السيت">✓</button></div>';
+  if (kind !== "wu" && v.d){
+    h += '<div class="rir" data-id="' + esc(id) + '" data-i="' + i + '"><span>RIR</span>' +
+      [0, 1, 2, 3, 4].map(n => '<button type="button" data-act="rir" data-v="' + n + '" class="' + (String(v.rir) === String(n) ? 'on' : '') + '" aria-label="RIR ' + n + '">' + (n === 4 ? '4+' : n) + '</button>').join("") + '</div>';
+  }
+  return h;
 }
 
 function editBox(id, e){
@@ -504,17 +599,24 @@ function card(day, ex, n, showDay){
   let body = "";
   if (last) body += '<div class="last">' + esc(lastTxt) + '</div>';
   if (ol) body += '<div class="tip">💡 وصلت أعلى التكرارات في كل السيتات آخر مرة. جرّب تزوّد الوزن 2.5 كجم النهارده، والأرقام الجاهزة تحت متظبطة على كده.</div>';
-  if (e.wu) body += '<div class="muted" style="font-size:13px">إحماء: ' + esc(e.wu) + ' سيت قبل الأساسي</div>';
+  const wuN = e.wu || 0;
+  if (wuN){
+    body += '<div class="colh"><span></span><span>إحماء: الوزن</span><span>التكرارات</span><span></span></div>';
+    for (let i = 0; i < wuN; i++) body += rowHtml(id, i, ex, te, "wu");
+  }
   body += '<div class="colh"><span></span><span>الوزن (كجم)</span><span>التكرارات</span><span></span></div>';
   for (let i = 0; i < rows; i++) body += rowHtml(id, i, ex, te);
   body += '<div class="row"><button class="btn ghost" type="button" data-act="addset" data-id="' + esc(id) + '">+ سيت</button>' +
           '<button class="btn ghost" type="button" data-act="delset" data-id="' + esc(id) + '">− سيت</button>' +
+          '<button class="btn ghost" type="button" data-act="plates" data-id="' + esc(id) + '">⚖ الأطباق</button>' +
           '<button class="btn ghost" type="button" data-act="edit" data-id="' + esc(id) + '">✎ الأرقام</button></div>';
   body += editBox(id, e);
+  body += '<input class="win notein" data-id="' + esc(id) + '" data-note="1" placeholder="' + esc(last && last.note ? 'آخر ملاحظة: ' + last.note : 'ملاحظة (ضبط الماكينة، إحساس…)') + '" value="' + esc(te && te.note || "") + '" aria-label="ملاحظة">';
   if (ex.note) body += '<div class="note">' + esc(ex.note) + '</div>';
   body += '<div class="row">' +
     (ex.video ? '<a class="btn" href="' + esc(ex.video) + '" target="_blank" rel="noopener noreferrer">▶ فيديو الشرح</a>' : '<span class="btn muted" style="display:flex;align-items:center;justify-content:center">لا يوجد فيديو</span>') +
-    (m ? '<a class="btn" href="youtube://www.youtube.com/watch?v=' + m[1] + '">📲 تطبيق يوتيوب</a>' : '') + '</div>';
+    (m ? '<a class="btn" href="youtube://www.youtube.com/watch?v=' + m[1] + '">📲 تطبيق يوتيوب</a>' : '') +
+    (plist ? '<a class="btn" href="' + esc(plist) + '">📂 قايمتي</a>' : '') + '</div>';
   body += '<div class="row"><button class="btn ' + (state.done[id] ? '' : 'gold') + '" type="button" data-act="finish" data-id="' + esc(id) + '">' + (state.done[id] ? 'إلغاء إنهاء التمرين' : 'تم التمرين ✓') + '</button></div>';
 
   const meta = e.sets == null
@@ -560,7 +662,7 @@ function render(){
     d.exercises.forEach((ex, i) => { html += card(d, ex, i + 1, false); });
   }
   $("#list").innerHTML = html;
-  renderDays(); renderHero(); renderBanner();
+  renderDays(); renderHero(); renderBanner(); renderPlan();
   window.scrollTo(0, y);
 }
 
@@ -571,33 +673,32 @@ document.addEventListener("click", ev => {
   if (act === "day"){ current = +b.dataset.i; query = ""; $("#q").value = ""; store(K.day, current); render(); return; }
   if (act === "toggle"){ if (openCards.has(id)) openCards.delete(id); else openCards.add(id); b.closest(".ex").classList.toggle("open"); return; }
   if (act === "step"){
-    const row = b.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, k = b.dataset.k, d = +b.dataset.d;
+    const row = b.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, k = b.dataset.k, d = +b.dataset.d, kind = row.dataset.t === "wu" ? "wu" : "sets";
     const inp = row.querySelector('input[data-k="' + k + '"]');
     const { ex } = dayEx(rid);
     const cur = inp.value === "" ? 0 : num(inp.value);
-    const stepV = k === "w" ? 2.5 : 1;
-    const next = Math.max(0, cur + d * stepV);
-    ensureRows(rid, i, ex);
-    const te = todayEntry(rid, true); te.sets[i][k] = fmtN(next); saveLogs();
-    inp.value = fmtN(next); inp.classList.remove("sug");
+    const next = Math.max(0, cur + d * (k === "w" ? 2.5 : 1));
+    const te = ensureAny(rid, i, ex, kind);
+    te[kind][i][k] = fmtN(next); inp.value = fmtN(next); inp.classList.remove("sug");
     // اللمس بيثبّت الوزن والتكرار الظاهرين للصف
-    const other = row.querySelector('input[data-k="' + (k === "w" ? "r" : "w") + '"]');
-    te.sets[i][k === "w" ? "r" : "w"] = other.value; other.classList.remove("sug"); saveLogs();
+    const ok2 = k === "w" ? "r" : "w", other = row.querySelector('input[data-k="' + ok2 + '"]');
+    te[kind][i][ok2] = other.value; other.classList.remove("sug"); saveLogs();
     return;
   }
   if (act === "ok"){
-    const row = b.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i;
+    const row = b.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, kind = row.dataset.t === "wu" ? "wu" : "sets";
     const { day, ex } = dayEx(rid);
-    const te = ensureRows(rid, i, ex);
-    te.sets[i].w = row.querySelector('input[data-k="w"]').value.trim();
-    te.sets[i].r = row.querySelector('input[data-k="r"]').value.trim();
-    te.sets[i].d = !te.sets[i].d;
+    const te = ensureAny(rid, i, ex, kind), cs = te[kind][i];
+    cs.w = row.querySelector('input[data-k="w"]').value.trim();
+    cs.r = row.querySelector('input[data-k="r"]').value.trim();
+    cs.d = !cs.d;
+    if (kind === "wu"){ if (cs.d) cs.t = Date.now(); else delete cs.t; saveLogs(); openCards.add(rid); render(); return; }
     let prMsg = "";
     if (te.sets[i].d){
       te.sets[i].t = Date.now();
       if (checkPR(ex.name, te, i)){ te.sets[i].pr = true; prMsg = "🏆 رقم قياسي جديد في " + ex.name + ": " + te.sets[i].w + "×" + te.sets[i].r; }
       else delete te.sets[i].pr;
-    } else { delete te.sets[i].pr; delete te.sets[i].t; }
+    } else { delete te.sets[i].pr; delete te.sets[i].t; delete te.sets[i].rir; }
     saveLogs();
     const all = te.sets.length >= rowCount(rid, day, ex) && te.sets.every(s => s.d);
     if (all) state.done[rid] = true; else if (!te.sets[i].d && state.done[rid]) delete state.done[rid];
@@ -607,6 +708,13 @@ document.addEventListener("click", ev => {
     if (prMsg){ toast(prMsg, 4500); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch(e){} }
     return;
   }
+  if (act === "rir"){
+    const w = b.closest(".rir"), rid = w.dataset.id, i = +w.dataset.i, te = todayEntry(rid, true);
+    if (te.sets[i]){ if (String(te.sets[i].rir) === b.dataset.v) delete te.sets[i].rir; else te.sets[i].rir = b.dataset.v; saveLogs(); openCards.add(rid); render(); }
+    return;
+  }
+  if (act === "plates"){ openPlates(id); return; }
+  if (act === "goset"){ showView("set"); return; }
   if (act === "addset"){ const { day, ex } = dayEx(id); ensureRows(id, rowCount(id, day, ex), ex); saveLogs(); openCards.add(id); render(); return; }
   if (act === "delset"){
     const { day, ex } = dayEx(id); const te = todayEntry(id, true), n = rowCount(id, day, ex);
@@ -631,13 +739,15 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => {
   const t = ev.target;
   if (t.matches(".srow input")){
-    const row = t.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, { ex } = dayEx(rid);
-    const te = ensureRows(rid, i, ex);
-    te.sets[i][t.dataset.k] = t.value.trim();
-    const other = row.querySelector('input[data-k="' + (t.dataset.k === "w" ? "r" : "w") + '"]');
-    te.sets[i][t.dataset.k === "w" ? "r" : "w"] = other.value.trim();
+    const row = t.closest(".srow"), rid = row.dataset.id, i = +row.dataset.i, kind = row.dataset.t === "wu" ? "wu" : "sets", { ex } = dayEx(rid);
+    const te = ensureAny(rid, i, ex, kind), k = t.dataset.k, ok2 = k === "w" ? "r" : "w";
+    te[kind][i][k] = t.value.trim();
+    const other = row.querySelector('input[data-k="' + ok2 + '"]');
+    te[kind][i][ok2] = other.value.trim();
     t.classList.remove("sug"); other.classList.remove("sug");
     saveLogs();
+  } else if (t.matches(".notein")){
+    const te = todayEntry(t.dataset.id, true); te.note = t.value.slice(0, 300); saveLogs();
   }
 });
 $("#q").addEventListener("input", e => { query = e.target.value; render(); });
@@ -652,6 +762,7 @@ function showView(v){
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if (v === "prog") renderProgress();
+  if (v === "body") renderBody();
   window.scrollTo(0, 0);
 }
 document.querySelector("nav.bottom").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showView(b.dataset.v); });
@@ -832,18 +943,18 @@ async function syncNow(manual){
     let changed = false;
     if (res.found && res.data){
       const rd = res.data;
-      const mLogs = mergeLogs(logs, cleanLogs(rd.logs)), mOv = Object.assign({}, cleanObj(rd.ov), ov), mh = mergeHist(hist, histu, cleanObj(rd.hist), cleanObj(rd.histu));
-      changed = JSON.stringify(mLogs) !== JSON.stringify(logs) || JSON.stringify(mOv) !== JSON.stringify(ov) || JSON.stringify(mh.h) !== JSON.stringify(hist);
+      const mLogs = mergeLogs(logs, cleanLogs(rd.logs)), mOv = Object.assign({}, cleanObj(rd.ov), ov), mh = mergeHist(hist, histu, cleanObj(rd.hist), cleanObj(rd.histu)), mBody = mergeBody(bodyLog, cleanBody(rd.body));
+      changed = JSON.stringify(mLogs) !== JSON.stringify(logs) || JSON.stringify(mOv) !== JSON.stringify(ov) || JSON.stringify(mh.h) !== JSON.stringify(hist) || JSON.stringify(mBody) !== JSON.stringify(bodyLog);
       if (changed){
         applying = true;
-        logs = mLogs; ov = mOv; hist = mh.h; histu = mh.u;
-        store(K.logs, logs); store(K.ov, ov); store(K.hist, hist); store(K.histu, histu);
+        logs = mLogs; ov = mOv; hist = mh.h; histu = mh.u; bodyLog = mBody;
+        store(K.logs, logs); store(K.ov, ov); store(K.hist, hist); store(K.histu, histu); store(K.body, bodyLog);
         applying = false;
       }
     }
-    const payload = { v:1, logs, ov, hist, histu, t:Date.now() };
+    const payload = { v:2, logs, ov, hist, histu, body:bodyLog, t:Date.now() };
     const needPush = !res.found || changed || JSON.stringify(mergeLogs(logs, cleanLogs((res.data || {}).logs))) !== JSON.stringify(cleanLogs((res.data || {}).logs)) ||
-                     JSON.stringify(hist) !== JSON.stringify((res.data || {}).hist || {}) || JSON.stringify(ov) !== JSON.stringify((res.data || {}).ov || {});
+                     JSON.stringify(hist) !== JSON.stringify((res.data || {}).hist || {}) || JSON.stringify(ov) !== JSON.stringify((res.data || {}).ov || {}) || JSON.stringify(bodyLog) !== JSON.stringify(cleanBody((res.data || {}).body));
     if (needPush) await rpc("gym_push", { p_code:code, p_data:payload });
     store(K.last, Date.now());
     if (changed){
@@ -927,6 +1038,103 @@ $("#endBtn").addEventListener("click", openSummary);
 $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSummary(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSummary(); });
 
+
+/* ===================== حاسبة الأطباق ===================== */
+const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+function platesFor(target, bar){
+  let rem = (target - bar) / 2; const out = [];
+  if (rem < 0) return { out, rem:null };
+  for (const p of PLATES) while (rem + 1e-9 >= p){ out.push(p); rem -= p; }
+  return { out, rem: rem > 1e-6 ? rem : 0 };
+}
+function openPlates(id){
+  const { ex } = dayEx(id), te = todayEntry(id, false);
+  const first = (te && te.sets[0] && te.sets[0].w) || suggest(id, 0, ex).w || "";
+  let bar = load(K.bar, 20);
+  $("#sheetBox").innerHTML =
+    '<h2>حاسبة الأطباق</h2><div class="muted" style="margin-bottom:8px;direction:ltr;text-align:right">' + esc(ex.name) + '</div>' +
+    '<label class="muted" style="font-size:13px">الوزن الكلي (كجم)</label>' +
+    '<input class="search" id="plT" inputmode="decimal" style="width:100%;text-align:center;font-size:22px;font-weight:800" value="' + esc(first) + '" aria-label="الوزن الكلي">' +
+    '<div class="seg" id="plBar"></div><div class="plates" id="plRes"></div><div class="muted" id="plNote" style="font-size:14px"></div>' +
+    '<div class="row"><button class="btn ghost" id="plClose" type="button">إغلاق</button></div>';
+  $("#sheet").hidden = false;
+  const calc = () => {
+    $("#plBar").innerHTML = [15, 20].map(b => '<button type="button" class="' + (bar === b ? "on" : "") + '" data-bar="' + b + '">بار ' + b + ' كجم</button>').join("") + '<button type="button" class="' + (bar === 0 ? "on" : "") + '" data-bar="0">من غير بار</button>';
+    const t = num($("#plT").value), r = platesFor(t, bar);
+    if (!t){ $("#plRes").innerHTML = ""; $("#plNote").textContent = "اكتب الوزن."; return; }
+    if (r.rem === null){ $("#plRes").innerHTML = ""; $("#plNote").textContent = "الوزن أقل من وزن البار."; return; }
+    $("#plRes").innerHTML = r.out.length ? r.out.map(p => '<div class="plate">' + p + '</div>').join("") : '<span class="muted">البار لوحده</span>';
+    const actual = bar + 2 * r.out.reduce((a, b) => a + b, 0);
+    $("#plNote").textContent = "كل جانب: " + (r.out.join(" + ") || "—") + " | الوزن الفعلي: " + fmtN(actual) + " كجم" + (r.rem ? " (ناقص " + fmtN(r.rem * 2) + " كجم، مفيش طبق أصغر)" : "");
+  };
+  $("#plT").addEventListener("input", calc);
+  $("#plBar").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; bar = +b.dataset.bar; store(K.bar, bar); calc(); });
+  $("#plClose").addEventListener("click", closeSummary);
+  calc();
+}
+
+/* ===================== جدول الأسبوع (يوم النهارده) ===================== */
+function cycleIdx(){
+  const a = load(K.anchor, null); if (!a || !a.date) return null;
+  return (((a.idx + daysBetween(a.date, todayStr())) % 7) + 7) % 7;
+}
+function renderPlan(){
+  const el = $("#plan"), ci = cycleIdx();
+  if (ci == null){ el.innerHTML = '<button class="planbtn" type="button" data-act="goset">📅 حدد النهارده يوم كام في جدولك، والموقع يفتح على تمرين اليوم</button>'; return; }
+  const di = CYCLE[ci];
+  if (di == null || !DAYS[di]){ el.innerHTML = '<div class="planchip rest">😴 النهارده يوم راحة حسب جدولك. الراحة جزء من البرنامج.</div>'; return; }
+  el.innerHTML = '<div class="planchip">📅 النهارده حسب جدولك: <b>' + esc(DAYS[di].label) + '</b>' + (di !== current || query ? '<button type="button" data-act="day" data-i="' + di + '">افتحه</button>' : '') + '</div>';
+}
+function initPlan(){ const ci = cycleIdx(); if (ci != null && CYCLE[ci] != null && DAYS[CYCLE[ci]]) current = CYCLE[ci]; }
+function renderSched(){
+  $("#schedSel").innerHTML = CYCLE.map((d, i) => '<option value="' + i + '">النهارده: ' + (d == null ? "راحة" : DAYS[d].label) + ' (مكانه ' + (i + 1) + ' من 7)</option>').join("");
+  const ci = cycleIdx(); if (ci != null) $("#schedSel").value = ci;
+}
+$("#schedSave").addEventListener("click", () => {
+  store(K.anchor, { date: todayStr(), idx: +$("#schedSel").value });
+  initPlan(); store(K.day, current); render(); $("#schedMsg").textContent = "اتحفظ الجدول ✓ من النهارده الموقع بيحسب اليوم تلقائيًا.";
+});
+
+/* ===================== فيديوهاتي (قايمة يوتيوب) ===================== */
+function renderPlist(){ $("#plistIn").value = plist || ""; }
+$("#plistSave").addEventListener("click", () => {
+  const v = $("#plistIn").value.trim();
+  if (v && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v)){ $("#plistMsg").textContent = "لازم يكون لينك يوتيوب (يبدأ بـ https://)."; return; }
+  plist = v; store(K.plist, plist); render(); $("#plistMsg").textContent = v ? "اتحفظ ✓ هيظهر زرار قايمتي في التمارين." : "اتشال اللينك.";
+});
+
+/* ===================== الجسم ===================== */
+const BFIELDS = [["bw", "وزن الجسم (كجم)"], ["chest", "الصدر (سم)"], ["waist", "الوسط (سم)"], ["arm", "الدراع (سم)"], ["thigh", "الفخذ (سم)"]];
+function renderBody(){
+  const td = bodyLog[todayStr()] || {}, dates = Object.keys(bodyLog).sort(), last = dates.length ? bodyLog[dates[dates.length - 1]] : {};
+  $("#bForm").innerHTML = BFIELDS.map(([k, l]) =>
+    '<div' + (k === "bw" ? ' style="grid-column:1/-1"' : '') + '><label>' + l + '<input id="bf-' + k + '" inputmode="decimal" value="' + esc(td[k] || "") + '" placeholder="' + esc(last[k] || "") + '"></label></div>').join("");
+  const withW = dates.filter(d => num(bodyLog[d].bw) > 0), pts = withW.slice(-12);
+  if (pts.length){
+    const vs = pts.map(d => num(bodyLog[d].bw)), lo = Math.min(...vs) - 1, hi = Math.max(...vs) + 1;
+    $("#bBars").innerHTML = pts.map((d, i) => '<div class="bar"><em>' + fmtN(vs[i]) + '</em><i style="height:' + (10 + (vs[i] - lo) / (hi - lo) * 70) + 'px"></i><small>' + +d.slice(8) + '/' + +d.slice(5, 7) + '</small></div>').join("");
+    const cur = vs[vs.length - 1], first = num(bodyLog[withW[0]].bw), prev = vs.length > 1 ? vs[vs.length - 2] : null;
+    const sg = x => (x > 0 ? "+" : "") + fmtN(Math.round(x * 10) / 10);
+    $("#bSum").textContent = "الحالي " + fmtN(cur) + " كجم" + (prev != null ? " · عن آخر مرة " + sg(cur - prev) : "") + (withW.length > 1 ? " · عن أول تسجيل " + sg(cur - first) : "");
+  } else { $("#bBars").innerHTML = ""; $("#bSum").textContent = "سجّل وزنك النهارده وهيظهر الرسم هنا."; }
+  $("#bList").innerHTML = dates.length ? dates.slice(-8).reverse().map(d => {
+    const r = bodyLog[d]; return '<div class="rec"><span class="n" style="direction:rtl">' + esc(d) + '</span><span class="v">' + BFIELDS.filter(([k]) => r[k]).map(([k, l]) => l.split(" ")[0] + " " + esc(r[k])).join(" · ") + '</span></div>';
+  }).join("") : '<div class="empty">لسه مفيش تسجيلات.</div>';
+}
+$("#bSave").addEventListener("click", () => {
+  const r = { u: Date.now() }; let any = false;
+  BFIELDS.forEach(([k]) => { const v = $("#bf-" + k).value.trim(); if (v && num(v) > 0){ r[k] = v; any = true; } });
+  if (!any){ toast("اكتب رقم واحد على الأقل."); return; }
+  bodyLog[todayStr()] = r; store(K.body, bodyLog); renderBody(); toast("اتسجّل ✓");
+});
+
+/* ===================== سجل الأخطاء ===================== */
+function renderErr(){
+  $("#errCount").textContent = errLog.length ? errLog.length + " خطأ متسجّل. لو الموقع بيعمل مشكلة ابعتلي النسخة." : "مفيش أخطاء متسجّلة ✓";
+  $("#errBox").textContent = errLog.map(x => x.t + "  " + x.m).join("\n");
+}
+$("#errCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(errLog.map(x => x.t + "  " + x.m).join("\n") || "no errors"); toast("اتنسخ السجل ✓"); } catch(e){ toast("المتصفح منع النسخ."); } });
+
 /* ===================== إعدادات ونسخ احتياطي ===================== */
 function renderRest(){
   $("#restSeg").innerHTML = [[90, "1:30"], [120, "2:00"], [180, "3:00"]].map(([s, l]) =>
@@ -934,7 +1142,7 @@ function renderRest(){
 }
 $("#restSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; restSec = +b.dataset.s; store(K.rest, restSec); renderRest(); });
 const say = t => { $("#msg").textContent = t; };
-function backupData(){ return { app:"gym-plan", version:3, exported:new Date().toISOString(), logs, ov, hist, done:state }; }
+function backupData(){ return { app:"gym-plan", version:3, exported:new Date().toISOString(), logs, ov, hist, body:bodyLog, done:state }; }
 $("#exportBtn").addEventListener("click", () => {
   try {
     const url = URL.createObjectURL(new Blob([JSON.stringify(backupData(), null, 1)], { type:"application/json" }));
@@ -957,6 +1165,7 @@ $("#importFile").addEventListener("change", e => {
       if (d.app !== "gym-plan") throw new Error("الملف مش نسخة احتياطية من الموقع ده");
       logs = cleanLogs(d.logs); ov = cleanObj(d.ov); hist = cleanObj(d.hist); histu = {}; const tn = Date.now();
       for (const id in logs) (logs[id] || []).forEach(e => { e.u = tn; }); for (const k in hist) histu[k] = tn; store(K.histu, histu);
+      if (d.body){ bodyLog = cleanBody(d.body); for (const k in bodyLog) bodyLog[k].u = tn; store(K.body, bodyLog); }
       if (d.done && d.done.date === todayStr()) state = d.done;
       saveLogs(); store(K.ov, ov); store(K.hist, hist); saveDone();
       render(); renderProgress(); say("تم الاستيراد ✓ (استبدل البيانات الحالية)");
@@ -965,6 +1174,26 @@ $("#importFile").addEventListener("change", e => {
   r.readAsText(f); e.target.value = "";
 });
 
+function logsCsv(){
+  const rows = [["date", "day", "exercise", "type", "set", "weight_kg", "reps", "rir", "pr", "done"]], body = [];
+  for (const id in logs){
+    const p = id.split("|");
+    (logs[id] || []).forEach(e => {
+      (e.wu || []).forEach((x, i) => body.push([e.date, p[0], p[1], "warmup", i + 1, x.w, x.r, "", "", x.d ? 1 : 0]));
+      e.sets.forEach((x, i) => body.push([e.date, p[0], p[1], "work", i + 1, x.w, x.r, x.rir == null ? "" : x.rir, x.pr ? 1 : "", isDone(x) ? 1 : 0]));
+    });
+  }
+  body.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  return "\ufeff" + rows.concat(body).map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+}
+$("#csvBtn").addEventListener("click", () => {
+  try {
+    const url = URL.createObjectURL(new Blob([logsCsv()], { type:"text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = "gym-log-" + todayStr() + ".csv";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    say("اتصدّر ملف CSV. افتحه في Excel أو Google Sheets.");
+  } catch(err){ say("فشل تصدير CSV: " + err.message); }
+});
 function renderBanner(){
   const has = Object.keys(logs).length > 0;
   const last = load(K.bk, null);
@@ -1001,7 +1230,7 @@ document.addEventListener("visibilitychange", () => { if (wakeOn && document.vis
 
 /* ===================== تشغيل ===================== */
 $("#notes").innerHTML = NOTES.map(n => esc(n)).join("<br><br>");
-renderRest(); render(); renderProgress(); showSyncState(); syncNow(false);
+renderRest(); initPlan(); render(); renderProgress(); showSyncState(); renderSched(); renderPlist(); renderErr(); syncNow(false);
 setWake(wakeOn);
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
   window.addEventListener("load", () => {
