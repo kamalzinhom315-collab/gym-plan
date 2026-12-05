@@ -168,6 +168,16 @@ nav.bottom button.on{color:var(--gold)}
 .ar.same,.ar.new{color:var(--muted)}
 .bar em{font-style:normal;font-size:10px;color:var(--text);font-variant-numeric:tabular-nums}
 #wkSel{appearance:none;-webkit-appearance:none}
+#toast{position:fixed;inset-inline:16px;top:calc(env(safe-area-inset-top) + 10px);max-width:568px;margin-inline:auto;background:var(--gold);color:var(--goldInk);font-weight:800;border-radius:16px;padding:12px 16px;z-index:70;text-align:center;transform:translateY(-160%);transition:transform .25s;pointer-events:none}
+#toast.on{transform:none}
+.tip{background:var(--goldSoft);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;font-size:13.5px;margin:6px 0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheetBox{width:100%;max-width:600px;max-height:88vh;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--gold)}
+.sheetBox h2{margin-bottom:10px}
+.sItem{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sItem .n{direction:ltr;unicode-bidi:plaintext;font-weight:600}
+.sItem .v{color:var(--muted);font-size:13px;white-space:nowrap}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -191,6 +201,7 @@ nav.bottom button.on{color:var(--gold)}
   <div class="days" id="days"></div>
   <div class="tools"><input class="search" id="q" type="search" placeholder="ابحث عن تمرين بالاسم" autocomplete="off" enterkeyhint="search"></div>
   <div id="list"></div>
+  <button class="btn gold" id="endBtn" type="button" style="width:100%;margin-top:10px">إنهاء الجلسة وعرض الملخص</button>
   <button class="btn ghost" id="reset" type="button" style="width:100%;margin-top:6px">تصفير علامات اليوم</button>
 </section>
 
@@ -243,6 +254,9 @@ nav.bottom button.on{color:var(--gold)}
     <details><summary>ملاحظات على البيانات</summary><p id="notes"></p></details>
   </div>
 </section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="ملخص الجلسة" hidden><div class="sheetBox" id="sheetBox"></div></div>
 
 <div id="timer" role="timer">
   <button id="tMinus" type="button">-30</button>
@@ -345,10 +359,23 @@ const fmtN = n => (Math.round(n * 100) / 100).toString();
 
 let state = load(K.done, null);
 if (!state || state.date !== todayStr() || !state.done) state = { date: todayStr(), done: {} };
-let logs = load(K.logs, {});    // { id: [ {date, sets:[{w,r,d}]} ] }
-let ov   = load(K.ov, {});      // تعديل السيتات { id:{wu,sets} }
-let hist = load(K.hist, {});    // { تاريخ: عدد التمارين المنجزة }
-let histu = load(K.histu, {});  // وقت آخر تعديل لكل تاريخ (للمزامنة)
+const isDone = s => !!s && (s.d === true || (s.d === undefined && !!(s.w || s.r)));
+function cleanLogs(o){
+  const out = {};
+  if (!o || typeof o !== "object" || Array.isArray(o)) return out;
+  for (const id in o){
+    const arr = o[id]; if (!Array.isArray(arr)) continue;
+    const good = arr.filter(e => e && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.sets))
+      .map(e => Object.assign({}, e, { sets: e.sets.filter(x => x && typeof x === "object").map(x => Object.assign({}, x, { w:String(x.w == null ? "" : x.w), r:String(x.r == null ? "" : x.r) })) }));
+    if (good.length) out[id] = good;
+  }
+  return out;
+}
+const cleanObj = o => (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+let logs = cleanLogs(load(K.logs, {}));    // { id: [ {date, sets:[{w,r,d,t,pr}], u} ] }
+let ov   = cleanObj(load(K.ov, {}));      // تعديل السيتات { id:{wu,sets} }
+let hist = cleanObj(load(K.hist, {}));    // { تاريخ: عدد التمارين المنجزة }
+let histu = cleanObj(load(K.histu, {}));  // وقت آخر تعديل لكل تاريخ (للمزامنة)
 let restSec = load(K.rest, 120);
 let current = Math.min(Math.max(load(K.day, 0), 0), DAYS.length - 1);
 let query = "";
@@ -373,10 +400,47 @@ function lastEntry(id){
   const arr = (logs[id] || []).filter(x => x.date !== todayStr() && x.sets.some(s => s.w || s.r));
   return arr.length ? arr[arr.length - 1] : null;
 }
+function repRange(ex){
+  const m = String(ex.reps).match(/(\d+)\D+(\d+)/);
+  return m ? { lo:+m[1], hi:+m[2] } : { lo:parseInt(ex.reps, 10) || 0, hi:parseInt(ex.reps, 10) || 0 };
+}
+/* لو وصلت أعلى التكرارات في كل السيتات المنجزة آخر مرة، يتقترح زيادة الوزن */
+function overload(id, ex){
+  const last = lastEntry(id); if (!last) return null;
+  const ds = last.sets.filter(isDone), rg = repRange(ex);
+  if (!ds.length || !rg.hi) return null;
+  return ds.every(s => num(s.r) >= rg.hi && num(s.w) > 0) ? { lo:rg.lo } : null;
+}
 function suggest(id, i, ex){
   const last = lastEntry(id);
   const s = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
+  const ol = overload(id, ex);
+  if (s && ol && num(s.w) > 0) return { w:fmtN(num(s.w) + 2.5), r:String(ol.lo || s.r) };
   return { w: s ? s.w : "", r: s ? s.r : (parseInt(ex.reps, 10) || "") };
+}
+const e1rm = (w, r) => num(w) * (1 + num(r) / 30);
+/* أفضل قوة تقديرية سابقة لنفس التمرين (بالاسم) من غير السيت الحالي */
+function bestBefore(name, te, idx){
+  let best = 0;
+  for (const id in logs){
+    if (id.split("|")[1] !== name) continue;
+    (logs[id] || []).forEach(e => e.sets.forEach((s, j) => {
+      if (e === te && j === idx) return;
+      if (isDone(s)) best = Math.max(best, e1rm(s.w, s.r));
+    }));
+  }
+  return best;
+}
+function checkPR(name, te, idx){
+  const s = te.sets[idx], cur = e1rm(s.w, s.r);
+  if (cur <= 0) return false;
+  const b = bestBefore(name, te, idx);
+  return b > 0 && cur > b * 1.0001;
+}
+var toastT = null;
+function toast(msg, ms){
+  const el = $("#toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), ms || 3500);
 }
 function rowCount(id, day, ex){
   const te = todayEntry(id, false), e = eff(day, ex);
@@ -412,7 +476,7 @@ function rowHtml(id, i, ex, te){
   const sug = !stored;
   const a = 'data-id="' + esc(id) + '" data-i="' + i + '"';
   return '<div class="srow' + (v.d ? ' done' : '') + '" ' + a + '>' +
-    '<span class="sn">' + (i+1) + '</span>' +
+    '<span class="sn">' + (v.pr ? '🏆' : (i+1)) + '</span>' +
     '<div class="step"><button type="button" data-act="step" data-k="w" data-d="-1" aria-label="أنقص الوزن">−</button>' +
       '<input class="' + (sug ? 'sug ' : '') + 'num" inputmode="decimal" data-k="w" ' + a + ' value="' + esc(v.w) + '" placeholder="0" aria-label="الوزن بالكجم">' +
       '<button type="button" data-act="step" data-k="w" data-d="1" aria-label="زوّد الوزن">+</button></div>' +
@@ -432,13 +496,14 @@ function editBox(id, e){
 }
 
 function card(day, ex, n, showDay){
-  const id = exId(day, ex), e = eff(day, ex), te = todayEntry(id, false);
+  const id = exId(day, ex), e = eff(day, ex), te = todayEntry(id, false), ol = overload(id, ex);
   const rows = rowCount(id, day, ex), done = exDone(id, day, ex), open = openCards.has(id);
   const m = ex.video && ex.video.match(/[?&]v=([\w-]{11})/);
   const last = lastEntry(id);
   const lastTxt = last ? 'آخر مرة (' + last.date + '): ' + last.sets.filter(s => s.w || s.r).map(s => (s.w || "?") + "×" + (s.r || "?")).join("  ") : "";
   let body = "";
   if (last) body += '<div class="last">' + esc(lastTxt) + '</div>';
+  if (ol) body += '<div class="tip">💡 وصلت أعلى التكرارات في كل السيتات آخر مرة. جرّب تزوّد الوزن 2.5 كجم النهارده، والأرقام الجاهزة تحت متظبطة على كده.</div>';
   if (e.wu) body += '<div class="muted" style="font-size:13px">إحماء: ' + esc(e.wu) + ' سيت قبل الأساسي</div>';
   body += '<div class="colh"><span></span><span>الوزن (كجم)</span><span>التكرارات</span><span></span></div>';
   for (let i = 0; i < rows; i++) body += rowHtml(id, i, ex, te);
@@ -454,7 +519,7 @@ function card(day, ex, n, showDay){
 
   const meta = e.sets == null
     ? '<div class="exmeta warn">السيتات غير واضحة' + (ex.seen != null ? ' (الظاهر: ' + esc(ex.seen) + ')' : '') + ' · ' + esc(ex.reps) + ' تكرار</div>'
-    : '<div class="exmeta">' + esc(e.sets) + ' × ' + esc(ex.reps) + ' تكرار' + '</div>';
+    : '<div class="exmeta">' + esc(e.sets) + ' × ' + esc(ex.reps) + ' تكرار' + (ol ? ' · 💡 زوّد الوزن' : '') + '</div>';
   return '<article class="ex' + (done ? ' done' : '') + (open ? ' open' : '') + '" data-id="' + esc(id) + '">' +
     '<button class="exhead" type="button" data-act="toggle" data-id="' + esc(id) + '">' +
       '<span class="idx">' + (done ? '✓' : n) + '</span>' +
@@ -527,12 +592,20 @@ document.addEventListener("click", ev => {
     te.sets[i].w = row.querySelector('input[data-k="w"]').value.trim();
     te.sets[i].r = row.querySelector('input[data-k="r"]').value.trim();
     te.sets[i].d = !te.sets[i].d;
+    let prMsg = "";
+    if (te.sets[i].d){
+      te.sets[i].t = Date.now();
+      if (checkPR(ex.name, te, i)){ te.sets[i].pr = true; prMsg = "🏆 رقم قياسي جديد في " + ex.name + ": " + te.sets[i].w + "×" + te.sets[i].r; }
+      else delete te.sets[i].pr;
+    } else { delete te.sets[i].pr; delete te.sets[i].t; }
     saveLogs();
     const all = te.sets.length >= rowCount(rid, day, ex) && te.sets.every(s => s.d);
     if (all) state.done[rid] = true; else if (!te.sets[i].d && state.done[rid]) delete state.done[rid];
     saveDone(); updateHist();
     if (te.sets[i].d) startTimer(restSec);
-    openCards.add(rid); render(); return;
+    openCards.add(rid); render();
+    if (prMsg){ toast(prMsg, 4500); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch(e){} }
+    return;
   }
   if (act === "addset"){ const { day, ex } = dayEx(id); ensureRows(id, rowCount(id, day, ex), ex); saveLogs(); openCards.add(id); render(); return; }
   if (act === "delset"){
@@ -759,7 +832,7 @@ async function syncNow(manual){
     let changed = false;
     if (res.found && res.data){
       const rd = res.data;
-      const mLogs = mergeLogs(logs, rd.logs), mOv = Object.assign({}, rd.ov || {}, ov), mh = mergeHist(hist, histu, rd.hist, rd.histu);
+      const mLogs = mergeLogs(logs, cleanLogs(rd.logs)), mOv = Object.assign({}, cleanObj(rd.ov), ov), mh = mergeHist(hist, histu, cleanObj(rd.hist), cleanObj(rd.histu));
       changed = JSON.stringify(mLogs) !== JSON.stringify(logs) || JSON.stringify(mOv) !== JSON.stringify(ov) || JSON.stringify(mh.h) !== JSON.stringify(hist);
       if (changed){
         applying = true;
@@ -769,7 +842,7 @@ async function syncNow(manual){
       }
     }
     const payload = { v:1, logs, ov, hist, histu, t:Date.now() };
-    const needPush = !res.found || changed || JSON.stringify(mergeLogs(logs, (res.data || {}).logs)) !== JSON.stringify((res.data || {}).logs || {}) ||
+    const needPush = !res.found || changed || JSON.stringify(mergeLogs(logs, cleanLogs((res.data || {}).logs))) !== JSON.stringify(cleanLogs((res.data || {}).logs)) ||
                      JSON.stringify(hist) !== JSON.stringify((res.data || {}).hist || {}) || JSON.stringify(ov) !== JSON.stringify((res.data || {}).ov || {});
     if (needPush) await rpc("gym_push", { p_code:code, p_data:payload });
     store(K.last, Date.now());
@@ -799,7 +872,6 @@ function showSyncState(){
   syncSay(c ? (last ? "مربوط ✓ آخر مزامنة: " + new Date(last).toLocaleString("ar-EG", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) : "مربوط. اضغط زامن الآن.") : "غير مربوط.");
 }
 $("#syncGen").addEventListener("click", () => {
-  if (syncCode() && !confirm("ده هيستبدل الكود الحالي. متأكد؟")) return;
   $("#syncCode").value = genCode();
   syncSay("اتولّد كود جديد. انسخه واحفظه في مكان آمن، وبعدين اضغط ربط.");
 });
@@ -812,6 +884,48 @@ $("#syncNow").addEventListener("click", () => syncNow(true));
 $("#syncOff").addEventListener("click", () => { try { localStorage.removeItem(K.code); } catch(e){} showSyncState(); syncSay("اتفصل. بياناتك لسه على الموبايل وعلى السحابة."); });
 window.addEventListener("online", () => syncNow(false));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastTry > 30000) syncNow(false); });
+
+
+/* ===================== ملخص الجلسة ===================== */
+function sessionSummary(){
+  const items = []; let prs = 0, first = Infinity, lastT = 0;
+  DAYS.forEach(d => d.exercises.forEach(ex => {
+    const te = todayEntry(exId(d, ex), false); if (!te) return;
+    const ds = te.sets.filter(s => s.d); if (!ds.length) return;
+    let best = ds[0];
+    ds.forEach(s => {
+      if (e1rm(s.w, s.r) > e1rm(best.w, best.r)) best = s;
+      if (s.pr) prs++;
+      if (s.t){ first = Math.min(first, s.t); lastT = Math.max(lastT, s.t); }
+    });
+    items.push({ name:ex.name, n:ds.length, best, pr:ds.some(s => s.pr) });
+  }));
+  const t = volumeOn(todayStr()), mins = lastT > first ? Math.round((lastT - first) / 60000) : 0;
+  const d = DAYS[current], dn = d.exercises.filter(ex => exDone(exId(d, ex), d, ex)).length;
+  const date = new Date().toLocaleDateString("ar-EG", { weekday:"long", day:"numeric", month:"long" });
+  const text = "ملخص التمرين - " + date + "\n" + d.label + ": " + dn + " من " + d.exercises.length + " تمارين\n" +
+    "السيتات: " + t.sets + " | الحجم: " + Math.round(t.v) + " كجم" + (mins ? " | المدة التقريبية: " + mins + " دقيقة" : "") + (prs ? " | أرقام قياسية: " + prs : "") + "\n\n" +
+    items.map(x => "- " + x.name + ": " + x.n + " سيت، الأفضل " + fmtN(num(x.best.w)) + "×" + fmtN(num(x.best.r)) + (x.pr ? " 🏆" : "")).join("\n");
+  return { items, t, mins, prs, dn, d, text };
+}
+function openSummary(){
+  const S = sessionSummary();
+  if (!S.items.length){ toast("مفيش سيتات متعلّمة ✓ النهارده لسه."); return; }
+  $("#sheetBox").innerHTML =
+    '<h2>ملخص الجلسة</h2>' +
+    '<div class="stats"><div class="stat"><b>' + S.t.sets + '</b><span>سيت</span></div><div class="stat"><b>' + Math.round(S.t.v).toLocaleString("en") + '</b><span>حجم (كجم)</span></div><div class="stat"><b>' + (S.mins ? S.mins : "—") + '</b><span>دقيقة تقريبًا</span></div></div>' +
+    '<p class="muted" style="margin:10px 0 4px">' + esc(S.d.label) + ': ' + S.dn + ' من ' + S.d.exercises.length + ' تمارين' + (S.prs ? ' · 🏆 ' + S.prs + ' رقم قياسي' : '') + '</p>' +
+    S.items.map(x => '<div class="sItem"><span class="n">' + esc(x.name) + (x.pr ? ' 🏆' : '') + '</span><span class="v">' + x.n + ' سيت · أفضل ' + fmtN(num(x.best.w)) + '×' + fmtN(num(x.best.r)) + '</span></div>').join("") +
+    '<div class="row"><button class="btn gold" id="sCopy" type="button">نسخ الملخص</button>' + (navigator.share ? '<button class="btn" id="sShare" type="button">مشاركة</button>' : '') + '<button class="btn ghost" id="sClose" type="button">إغلاق</button></div>';
+  $("#sheet").hidden = false;
+  $("#sClose").addEventListener("click", closeSummary);
+  $("#sCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(S.text); toast("اتنسخ الملخص ✓"); } catch(e){ toast("المتصفح منع النسخ."); } });
+  const sh = $("#sShare"); if (sh) sh.addEventListener("click", () => { navigator.share({ text:S.text }).catch(() => {}); });
+}
+function closeSummary(){ $("#sheet").hidden = true; }
+$("#endBtn").addEventListener("click", openSummary);
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSummary(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSummary(); });
 
 /* ===================== إعدادات ونسخ احتياطي ===================== */
 function renderRest(){
@@ -841,7 +955,7 @@ $("#importFile").addEventListener("change", e => {
     try {
       const d = JSON.parse(r.result);
       if (d.app !== "gym-plan") throw new Error("الملف مش نسخة احتياطية من الموقع ده");
-      logs = d.logs || {}; ov = d.ov || {}; hist = d.hist || {}; histu = {}; const tn = Date.now();
+      logs = cleanLogs(d.logs); ov = cleanObj(d.ov); hist = cleanObj(d.hist); histu = {}; const tn = Date.now();
       for (const id in logs) (logs[id] || []).forEach(e => { e.u = tn; }); for (const k in hist) histu[k] = tn; store(K.histu, histu);
       if (d.done && d.done.date === todayStr()) state = d.done;
       saveLogs(); store(K.ov, ov); store(K.hist, hist); saveDone();
@@ -890,7 +1004,14 @@ $("#notes").innerHTML = NOTES.map(n => esc(n)).join("<br><br>");
 renderRest(); render(); renderProgress(); showSyncState(); syncNow(false);
 setWake(wakeOn);
 if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
-  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (nw) nw.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) toast("في تحديث جديد. اقفل التطبيق وافتحه تاني.", 6000); });
+      });
+    }).catch(() => {});
+  });
 }
 </script>
 </body>
